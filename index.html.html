@@ -390,6 +390,16 @@
         </div>
 
         <div class="bg-[#120724]/90 border border-pink-400/30 rounded-2xl p-3 sm:p-4">
+          <div class="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider text-cyan-200/85 pb-2 mb-1 border-b border-pink-400/20 px-1">
+            <div class="flex items-center gap-2">
+              <span class="w-7 text-center">Pos</span>
+              <span>Driver / Bar</span>
+            </div>
+            <div class="flex items-center gap-2 sm:gap-3">
+              <span class="w-12 sm:w-14 text-right text-pink-300">Gap</span>
+              <span class="w-9 text-right text-amber-300">Wins</span>
+            </div>
+          </div>
           <div id="race-bars-list" class="relative">
             <!-- Dynamically Populated Racing Bars -->
           </div>
@@ -540,7 +550,7 @@
         currentBtn.className = inactiveClasses;
         trendBtn.className = activeClasses;
         if (title) title.innerHTML = `<i class="fa-solid fa-ranking-star text-cyan-300"></i> Live Season Bar Race (W1 → Live W12)`;
-        if (subtitle) subtitle.innerText = "Compact bars by player name • Automatically tracks Live W12 or scrub W1–W12";
+        if (subtitle) subtitle.innerText = "F1-style interval behind the car ahead • Scrub W1–W12 or hit Play";
       } else {
         stopRacePlayback();
         trendWrap.classList.add("hidden");
@@ -659,17 +669,27 @@
       });
 
       const maxWins = Math.max(1, ...PLAYERS.map(p => activeTotals[p] || 0));
-      const minWins = Math.min(...PLAYERS.map(p => activeTotals[p] || 0));
       const rowHeight = 46;
       list.style.height = `${ranked.length * rowHeight}px`;
 
       let rankNum = 1;
       const rankByPlayer = {};
+      const gapByPlayer = {};
+
       ranked.forEach((p, idx) => {
-        if (idx > 0 && (activeTotals[p] || 0) < (activeTotals[ranked[idx - 1]] || 0)) {
+        const currTotal = activeTotals[p] || 0;
+        if (idx > 0 && currTotal < (activeTotals[ranked[idx - 1]] || 0)) {
           rankNum = idx + 1;
         }
         rankByPlayer[p] = rankNum;
+
+        if (idx === 0) {
+          gapByPlayer[p] = { text: "LEADER", isLeader: true };
+        } else {
+          const aheadTotal = activeTotals[ranked[idx - 1]] || 0;
+          const behindAhead = Math.max(0, aheadTotal - currTotal);
+          gapByPlayer[p] = { text: `-${behindAhead}`, isLeader: false };
+        }
       });
 
       const existingRows = {};
@@ -683,22 +703,23 @@
         const weekGain = raceWeekIndex < 11
           ? (WEEKLY_WINS_BY_PLAYER[player]?.[raceWeekIndex] || 0)
           : (playerStats[player]?.week12Points || 0);
-        const widthPct = Math.max(10, Math.round((total / maxWins) * 56));
+        const widthPct = Math.max(12, Math.round((total / maxWins) * 52));
         const barBg = PLAYER_BAR_GRADIENTS[player] || "linear-gradient(90deg, #22d3ee, #ec4899)";
-        const isLowest = total === minWins && ranked.length > 1;
+        const gapInfo = gapByPlayer[player] || { text: "LEADER", isLeader: true };
 
         let lane = existingRows[player];
         if (!lane) {
           lane = document.createElement("div");
           lane.setAttribute("data-race-player", player);
-          lane.className = "race-lane absolute left-0 right-0 h-10 flex items-center gap-2";
+          lane.className = "race-lane absolute left-0 right-0 h-10 flex items-center gap-1.5 sm:gap-2";
           lane.innerHTML = `
             <div class="w-7 text-center font-black text-xs text-cyan-200 shrink-0" data-slot="rank"></div>
-            <div class="w-16 sm:w-24 truncate text-xs sm:text-sm font-black text-white shrink-0" data-slot="name"></div>
+            <div class="w-14 sm:w-20 truncate text-xs sm:text-sm font-black text-white shrink-0" data-slot="name"></div>
             <div class="flex-1 h-6 rounded-lg bg-[#1d0c38]/80 border border-pink-400/20 overflow-hidden relative flex items-center">
               <div class="race-bar-fill h-full rounded-lg flex items-center justify-end pr-1.5 shadow" data-slot="bar"></div>
             </div>
-            <div class="w-16 sm:w-24 text-right shrink-0 flex items-center justify-end gap-1" data-slot="total"></div>
+            <div class="w-12 sm:w-14 text-right shrink-0" data-slot="gap"></div>
+            <div class="w-9 text-right shrink-0 text-xs sm:text-sm font-black text-amber-300" data-slot="total"></div>
           `;
           list.appendChild(lane);
         }
@@ -707,6 +728,7 @@
         const rankSlot = lane.querySelector('[data-slot="rank"]');
         const nameSlot = lane.querySelector('[data-slot="name"]');
         const barSlot = lane.querySelector('[data-slot="bar"]');
+        const gapSlot = lane.querySelector('[data-slot="gap"]');
         const totalSlot = lane.querySelector('[data-slot="total"]');
 
         if (rankSlot) rankSlot.innerText = `#${rankByPlayer[player]}`;
@@ -716,11 +738,15 @@
           barSlot.style.background = barBg;
           barSlot.innerHTML = `<span class="text-[9px] font-black text-slate-950 bg-white/90 px-1 py-0.2 rounded">+${weekGain}</span>`;
         }
+        if (gapSlot) {
+          if (gapInfo.isLeader) {
+            gapSlot.innerHTML = `<span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 border border-amber-400/40 whitespace-nowrap">LEADER</span>`;
+          } else {
+            gapSlot.innerHTML = `<span class="text-[11px] sm:text-xs font-extrabold text-pink-300 whitespace-nowrap">${gapInfo.text}</span>`;
+          }
+        }
         if (totalSlot) {
-          totalSlot.innerHTML = `
-            <span class="text-xs sm:text-sm font-black text-amber-300">${total}</span>
-            ${isLowest ? `<span class="text-[8px] font-black px-1 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-500/40">WASTED</span>` : ""}
-          `;
+          totalSlot.innerText = `${total}`;
         }
       });
     }
