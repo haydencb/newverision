@@ -199,7 +199,7 @@
         <div class="hidden md:flex flex-col items-end bg-[#240f42]/90 border border-pink-400/35 rounded-xl px-3 py-1.5">
           <div class="flex items-center gap-1.5">
             <span class="vice-plate text-[9px] font-black uppercase px-1.5 py-0.5 rounded tracking-wider">VICE CITY • WK 12</span>
-            <span id="wanted-stars" class="text-amber-300 text-xs tracking-widest" title="Live Wanted Level">★★☆☆☆</span>
+            <span id="wanted-stars" class="text-amber-300 text-xs tracking-widest" title="Live Wanted Level">☆☆☆☆☆</span>
           </div>
           <div class="text-[10px] text-cyan-200 font-semibold mt-0.5">
             RADIO: <span class="text-pink-300 font-bold">V-ROCK / FLASH FM</span> • <span id="last-updated" class="text-white font-bold">Fetching...</span>
@@ -225,7 +225,7 @@
           </div>
           <h2 class="text-xl sm:text-4xl font-black tracking-tight text-white mb-2 vice-title flex items-center gap-3 flex-wrap">
             <span>Week 12 Vice City Heist</span>
-            <span id="banner-stars" class="text-amber-300 text-lg sm:text-2xl tracking-widest">★★☆☆☆</span>
+            <span id="banner-stars" class="text-amber-300 text-lg sm:text-2xl tracking-widest">☆☆☆☆☆</span>
           </h2>
           <p class="text-xs sm:text-sm text-pink-100/95 leading-relaxed mb-4">
             Cruising Ocean Drive with standard <strong>1X scoring</strong> in Week 12. Season standings carry over from Week 11 with every winning pick earning <strong>+1 point</strong> and solo picks triggering <strong>RESPECT +</strong> callouts.
@@ -258,7 +258,6 @@
             </div>
           </div>
           <div class="h-24 rounded-xl border border-cyan-400/30 relative flex items-center justify-center overflow-hidden bg-black/40">
-            <!-- Subtle GTA-style avenue & bay lines -->
             <div class="absolute inset-x-0 top-1/2 h-[1px] bg-pink-400/25"></div>
             <div class="absolute inset-y-0 left-1/2 w-[1px] bg-cyan-300/20"></div>
             <div class="w-28 h-28 rounded-full border border-dashed border-cyan-300/40 flex items-center justify-center relative">
@@ -292,7 +291,7 @@
             <i class="fa-solid fa-trophy text-amber-300"></i>
             Vice City Standings (Through Week 11 + Week 12)
           </h2>
-          <p class="text-xs text-sub mt-0.5">Ranked by Total Wins • Week 11 Total Wins + Week 12 Live Points (1X per win)</p>
+          <p class="text-xs text-sub mt-0.5">Ranked by Total Wins • Wanted stars start empty (☆☆☆☆☆) and fill in as games kick off & points stack</p>
         </div>
 
         <div class="flex items-center space-x-2 text-[11px] sm:text-xs font-semibold text-sub bg-[#281147] px-3 py-1.5 rounded-lg border border-pink-400/30">
@@ -303,11 +302,12 @@
       </div>
 
       <div class="table-responsive-container relative z-10">
-        <table class="w-full text-left border-collapse min-w-[650px]">
+        <table class="w-full text-left border-collapse min-w-[760px]">
           <thead>
             <tr class="table-head text-xs uppercase tracking-wider font-bold border-b">
               <th class="py-3 px-4 sm:px-6 w-20 sm:w-28 text-center">Rank</th>
               <th class="py-3 px-4 sm:px-6 font-bold text-main">Nickname (Name)</th>
+              <th class="py-3 px-3 sm:px-4 text-center w-32 sm:w-36 text-amber-300">Wanted</th>
               <th class="py-3 px-4 sm:px-6 text-center w-28 sm:w-36">W11 Wins</th>
               <th class="py-3 px-4 sm:px-6 text-center w-32 sm:w-40">Prior (Thru W11)</th>
               <th class="py-3 px-4 sm:px-6 text-center w-32 sm:w-40">Week 12 (1X)</th>
@@ -459,10 +459,13 @@
         entry.sortTime < Number.MAX_SAFE_INTEGER
       );
 
-      let stars = 2;
-      if (liveGames.length >= 5) stars = 5;
-      else if (liveGames.length >= 2) stars = 4;
-      else if (liveGames.length === 1 || finalGames.length >= 4) stars = 3;
+      const startedCount = liveGames.length + finalGames.length;
+      let stars = 0;
+      if (startedCount >= 8) stars = 5;
+      else if (startedCount >= 6) stars = 4;
+      else if (startedCount >= 4) stars = 3;
+      else if (startedCount >= 2) stars = 2;
+      else if (startedCount >= 1) stars = 1;
 
       const starString = "★".repeat(stars) + "☆".repeat(5 - stars);
       const headerStars = document.getElementById("wanted-stars");
@@ -753,7 +756,8 @@
           w11Wins: PRIOR_WINS[p] ? PRIOR_WINS[p].w11Wins : 0,
           priorWins: PRIOR_WINS[p] ? PRIOR_WINS[p].wins : 0,
           prevRank: PRIOR_WINS[p] ? PRIOR_WINS[p].prevRank : PLAYERS.length,
-          week12Points: 0
+          week12Points: 0,
+          startedGames: 0
         };
       });
 
@@ -769,10 +773,15 @@
         .sort((a, b) => (a.sortTime - b.sortTime) || (a.idx - b.idx));
 
       sortedPicksData.forEach(({ item, game }) => {
+        const gameHasStarted = Boolean(game && (game.statusState === 'in' || game.statusState === 'post'));
+
         const pickCounts = {};
         PLAYERS.forEach(p => {
           const pick = item.picks[p];
           pickCounts[pick] = (pickCounts[pick] || 0) + 1;
+          if (gameHasStarted) {
+            playerStats[p].startedGames += 1;
+          }
         });
 
         PLAYERS.forEach(p => {
@@ -894,6 +903,17 @@
       renderBadges(playerStats, loneWolfPicks);
     }
 
+    function getPlayerWantedStars(stats, tierIndex) {
+      // Before any games start, all stars stay empty (☆☆☆☆☆).
+      // As games begin and points accrue, stars fill in, scaled by standings tier.
+      const activityScore = stats.week12Points * 2 + stats.startedGames;
+      if (activityScore <= 0) return 0;
+
+      const tierCap = Math.max(1, 5 - tierIndex);
+      const earned = Math.min(5, Math.ceil(activityScore / 2));
+      return Math.min(tierCap, earned);
+    }
+
     function renderLeaderboard(playerStats) {
       const container = document.getElementById("leaderboard-body");
       container.innerHTML = "";
@@ -907,6 +927,7 @@
       const lowestScore = playerStats[sortedPlayers[sortedPlayers.length - 1]].priorWins + playerStats[sortedPlayers[sortedPlayers.length - 1]].week12Points;
 
       let currentRank = 1;
+      let tierIndex = 0;
       sortedPlayers.forEach((player, index) => {
         const stats = playerStats[player];
         const totalWins = stats.priorWins + stats.week12Points;
@@ -917,8 +938,12 @@
           const prevTotal = playerStats[prevPlayer].priorWins + playerStats[prevPlayer].week12Points;
           if (totalWins < prevTotal) {
             currentRank = index + 1;
+            tierIndex = Math.min(4, tierIndex + 1);
           }
         }
+
+        const filledStars = getPlayerWantedStars(stats, tierIndex);
+        const wantedDisplay = "★".repeat(filledStars) + "☆".repeat(5 - filledStars);
 
         let rankBadge = `<span class="text-xs font-bold text-sub">#${currentRank}</span>`;
         if (currentRank === 1) {
@@ -940,6 +965,9 @@
               <span>${nickname}</span>
               <span class="text-xs sm:text-sm font-semibold text-cyan-200">(${player})</span>
             </div>
+          </td>
+          <td class="py-3 px-3 sm:px-4 text-center">
+            <span class="text-amber-300 text-xs sm:text-sm tracking-widest font-black" title="Wanted Level: ${filledStars}/5 stars">${wantedDisplay}</span>
           </td>
           <td class="py-3 px-4 sm:px-6 text-center text-sub font-semibold">${stats.w11Wins}</td>
           <td class="py-3 px-4 sm:px-6 text-center text-sub">${stats.priorWins}</td>
