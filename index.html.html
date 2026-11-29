@@ -160,6 +160,14 @@
       100% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0); }
     }
 
+    .race-lane {
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .race-bar-fill {
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
     .table-responsive-container {
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
@@ -287,21 +295,34 @@
     <section class="bg-card rounded-2xl border p-4 sm:p-6 transition-colors relative overflow-hidden">
       <div class="flex flex-wrap items-center justify-between gap-4 mb-5 border-b pb-4 divide-custom relative z-10">
         <div>
-          <h2 class="text-base sm:text-xl font-bold text-main flex items-center gap-2 vice-title">
+          <h2 id="leaderboard-title" class="text-base sm:text-xl font-bold text-main flex items-center gap-2 vice-title">
             <i class="fa-solid fa-trophy text-amber-300"></i>
             Vice City Standings (Through Week 11 + Week 12)
           </h2>
-          <p class="text-xs text-sub mt-0.5">Ranked by Total Wins • Wanted stars start empty (☆☆☆☆☆) and fill in as games kick off & points stack</p>
+          <p id="leaderboard-subtitle" class="text-xs text-sub mt-0.5">Ranked by Total Wins • Wanted stars start empty (☆☆☆☆☆) and fill in as games kick off & points stack</p>
         </div>
 
-        <div class="flex items-center space-x-2 text-[11px] sm:text-xs font-semibold text-sub bg-[#281147] px-3 py-1.5 rounded-lg border border-pink-400/30">
-          <div class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-cyan-400 inline-block"></span> Win (+1)</div>
-          <div class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-purple-400 inline-block"></span> Loss</div>
-          <div class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span> Soon</div>
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Secondary View Toggle -->
+          <div class="inline-flex rounded-xl bg-[#17092b] p-1 border border-pink-400/35">
+            <button type="button" id="btn-view-current" onclick="setLeaderboardView('current')" class="px-3 py-1.5 text-xs font-extrabold rounded-lg transition-all bg-gradient-to-r from-cyan-400 to-pink-500 text-slate-950 shadow cursor-pointer">
+              Current Standings
+            </button>
+            <button type="button" id="btn-view-trend" onclick="setLeaderboardView('trend')" class="px-3 py-1.5 text-xs font-extrabold rounded-lg transition-all text-cyan-200 hover:text-white cursor-pointer">
+              <i class="fa-solid fa-ranking-star mr-1"></i>Season Bar Race
+            </button>
+          </div>
+
+          <div class="flex items-center space-x-2 text-[11px] sm:text-xs font-semibold text-sub bg-[#281147] px-3 py-1.5 rounded-lg border border-pink-400/30">
+            <div class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-cyan-400 inline-block"></span> Win (+1)</div>
+            <div class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-purple-400 inline-block"></span> Loss</div>
+            <div class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span> Soon</div>
+          </div>
         </div>
       </div>
 
-      <div class="table-responsive-container relative z-10">
+      <!-- Primary View: Current Standings -->
+      <div id="leaderboard-current-wrap" class="table-responsive-container relative z-10">
         <table class="w-full text-left border-collapse min-w-[760px]">
           <thead>
             <tr class="table-head text-xs uppercase tracking-wider font-bold border-b">
@@ -318,6 +339,37 @@
             <!-- Dynamically Populated -->
           </tbody>
         </table>
+      </div>
+
+      <!-- Secondary View: Live Racing Bar Standings (W1 -> Live W12) -->
+      <div id="leaderboard-trend-wrap" class="relative z-10 hidden space-y-4">
+        <div class="bg-[#17092b]/90 border border-cyan-400/25 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <button type="button" id="race-play-btn" onclick="toggleRacePlayback()" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-cyan-400 to-pink-500 text-slate-950 text-xs font-black flex items-center gap-1.5 cursor-pointer shadow">
+              <i id="race-play-icon" class="fa-solid fa-play"></i>
+              <span id="race-play-label">Play Race</span>
+            </button>
+            <div>
+              <div class="text-xs font-extrabold text-white flex items-center gap-2">
+                <span id="race-week-badge" class="px-2 py-0.5 rounded bg-pink-500/25 border border-pink-400/40 text-pink-200">W12 (LIVE)</span>
+                <span id="race-live-note" class="text-cyan-200 font-semibold">Synced with live Week 12 scores</span>
+              </div>
+              <div class="text-[10px] text-sub mt-0.5">Scrub across weeks or hit Play to watch cumulative standings race</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3 flex-1 min-w-[210px] max-w-md">
+            <span class="text-[11px] font-bold text-sub">W1</span>
+            <input id="race-week-slider" type="range" min="0" max="11" value="11" oninput="handleRaceSlider(this.value)" class="w-full accent-pink-500 cursor-pointer">
+            <span class="text-[11px] font-bold text-cyan-300 whitespace-nowrap">W12 Live</span>
+          </div>
+        </div>
+
+        <div class="bg-[#120724]/90 border border-pink-400/30 rounded-2xl p-4 sm:p-5">
+          <div id="race-bars-list" class="relative space-y-3">
+            <!-- Dynamically Populated Racing Bars -->
+          </div>
+        </div>
       </div>
     </section>
 
@@ -394,6 +446,27 @@
       "V": "THE hating tator"
     };
 
+    const PLAYER_BAR_GRADIENTS = {
+      "V": "linear-gradient(90deg, #ec4899 0%, #f43f5e 100%)",
+      "Abby": "linear-gradient(90deg, #06b6d4 0%, #38bdf8 100%)",
+      "Mom": "linear-gradient(90deg, #eab308 0%, #f59e0b 100%)",
+      "Dad": "linear-gradient(90deg, #f97316 0%, #ea580c 100%)",
+      "Hayden": "linear-gradient(90deg, #8b5cf6 0%, #a855f7 100%)",
+      "Adam": "linear-gradient(90deg, #10b981 0%, #14b8a6 100%)",
+      "Hunter": "linear-gradient(90deg, #e11d48 0%, #be123c 100%)"
+    };
+
+    // Weekly wins for Weeks 1–11 (from uploaded season table)
+    const WEEKLY_WINS_BY_PLAYER = {
+      "Dad":    [9,  8,  6,  9,  9,  14, 8,  9,  13, 10, 16],
+      "Mom":    [11, 8,  7,  10, 9,  12, 8,  9,  12, 10, 16],
+      "Hunter": [10, 8,  8,  9,  7,  14, 5,  6,  8,  6,  12],
+      "Abby":   [9,  9,  9,  9,  11, 14, 6,  9,  11, 9,  16],
+      "Adam":   [10, 8,  7,  7,  8,  10, 8,  9,  10, 9,  16],
+      "Hayden": [8,  7,  10, 9,  7,  12, 9,  10, 9,  8,  18],
+      "V":      [10, 8,  11, 9,  7,  16, 9,  8,  11, 9,  18]
+    };
+
     const PRIOR_WINS = {
       "V": { w11Wins: 18, wins: 116, prevRank: 1 },
       "Abby": { w11Wins: 16, wins: 112, prevRank: 2 },
@@ -417,8 +490,216 @@
       { away: "New England Patriots", home: "Los Angeles Chargers", picks: { Dad: "Chargers", Mom: "Chargers", Hunter: "Chargers", Abby: "Patriots", Adam: "Chargers", Hayden: "Chargers", V: "Patriots" } }
     ];
 
+    let leaderboardView = "current";
+    let raceWeekIndex = 11; // 0 = W1 .. 11 = W12 Live
+    let raceUserPinnedWeek = false;
+    let raceTimer = null;
     let radarTargetIndex = 0;
     let lastSyncedAt = "";
+    let latestPlayerStats = null;
+
+    function setLeaderboardView(view) {
+      leaderboardView = view === "trend" ? "trend" : "current";
+      const currentWrap = document.getElementById("leaderboard-current-wrap");
+      const trendWrap = document.getElementById("leaderboard-trend-wrap");
+      const currentBtn = document.getElementById("btn-view-current");
+      const trendBtn = document.getElementById("btn-view-trend");
+      const title = document.getElementById("leaderboard-title");
+      const subtitle = document.getElementById("leaderboard-subtitle");
+
+      const activeClasses = "px-3 py-1.5 text-xs font-extrabold rounded-lg transition-all bg-gradient-to-r from-cyan-400 to-pink-500 text-slate-950 shadow cursor-pointer";
+      const inactiveClasses = "px-3 py-1.5 text-xs font-extrabold rounded-lg transition-all text-cyan-200 hover:text-white cursor-pointer";
+
+      if (leaderboardView === "trend") {
+        currentWrap.classList.add("hidden");
+        trendWrap.classList.remove("hidden");
+        currentBtn.className = inactiveClasses;
+        trendBtn.className = activeClasses;
+        if (title) title.innerHTML = `<i class="fa-solid fa-ranking-star text-cyan-300"></i> Live Season Bar Race (W1 → Live W12)`;
+        if (subtitle) subtitle.innerText = "Racing bar standings inspired by live progression charts • Automatically tracks Live W12 or scrub W1–W12";
+      } else {
+        stopRacePlayback();
+        trendWrap.classList.add("hidden");
+        currentWrap.classList.remove("hidden");
+        currentBtn.className = activeClasses;
+        trendBtn.className = inactiveClasses;
+        if (title) title.innerHTML = `<i class="fa-solid fa-trophy text-amber-300"></i> Vice City Standings (Through Week 11 + Week 12)`;
+        if (subtitle) subtitle.innerText = "Ranked by Total Wins • Wanted stars start empty (☆☆☆☆☆) and fill in as games kick off & points stack";
+      }
+
+      if (latestPlayerStats) {
+        renderLeaderboard(latestPlayerStats);
+      }
+    }
+
+    function stopRacePlayback() {
+      if (raceTimer) {
+        clearInterval(raceTimer);
+        raceTimer = null;
+      }
+      const icon = document.getElementById("race-play-icon");
+      const label = document.getElementById("race-play-label");
+      if (icon) icon.className = "fa-solid fa-play";
+      if (label) label.innerText = "Play Race";
+    }
+
+    function toggleRacePlayback() {
+      const icon = document.getElementById("race-play-icon");
+      const label = document.getElementById("race-play-label");
+
+      if (raceTimer) {
+        stopRacePlayback();
+        return;
+      }
+
+      raceUserPinnedWeek = true;
+      if (raceWeekIndex >= 11) {
+        raceWeekIndex = 0;
+        const slider = document.getElementById("race-week-slider");
+        if (slider) slider.value = "0";
+      }
+      if (latestPlayerStats) renderBarRace(latestPlayerStats);
+
+      if (icon) icon.className = "fa-solid fa-pause";
+      if (label) label.innerText = "Pause";
+
+      raceTimer = setInterval(() => {
+        if (raceWeekIndex < 11) {
+          raceWeekIndex += 1;
+          const slider = document.getElementById("race-week-slider");
+          if (slider) slider.value = String(raceWeekIndex);
+          if (latestPlayerStats) renderBarRace(latestPlayerStats);
+        } else {
+          raceUserPinnedWeek = false;
+          stopRacePlayback();
+          if (latestPlayerStats) renderBarRace(latestPlayerStats);
+        }
+      }, 900);
+    }
+
+    function handleRaceSlider(val) {
+      stopRacePlayback();
+      const idx = Math.max(0, Math.min(11, parseInt(val, 10) || 0));
+      raceWeekIndex = idx;
+      raceUserPinnedWeek = (idx !== 11);
+      if (latestPlayerStats) {
+        renderBarRace(latestPlayerStats);
+      }
+    }
+
+    function buildCumulativeByWeek(playerStats) {
+      const weeks = 12; // 0..10 = W1..W11, 11 = W12 Live
+      const table = Array.from({ length: weeks }, () => ({}));
+      PLAYERS.forEach(p => {
+        const w1To11 = WEEKLY_WINS_BY_PLAYER[p] || [];
+        let running = 0;
+        for (let w = 0; w < 11; w++) {
+          running += (w1To11[w] || 0);
+          table[w][p] = running;
+        }
+        running += (playerStats[p]?.week12Points || 0);
+        table[11][p] = running;
+      });
+      return table;
+    }
+
+    function renderBarRace(playerStats) {
+      const list = document.getElementById("race-bars-list");
+      const badge = document.getElementById("race-week-badge");
+      const note = document.getElementById("race-live-note");
+      if (!list) return;
+
+      if (!raceUserPinnedWeek) {
+        raceWeekIndex = 11;
+        const slider = document.getElementById("race-week-slider");
+        if (slider) slider.value = "11";
+      }
+
+      const cumByWeek = buildCumulativeByWeek(playerStats);
+      const activeTotals = cumByWeek[raceWeekIndex];
+      const isLiveWeek12 = (raceWeekIndex === 11);
+
+      if (badge) {
+        badge.innerText = isLiveWeek12 ? "W12 (LIVE)" : `WEEK ${raceWeekIndex + 1}`;
+      }
+      if (note) {
+        note.innerText = isLiveWeek12
+          ? `Live standings • Synced ${lastSyncedAt || "just now"}`
+          : `Season progression snapshot through Week ${raceWeekIndex + 1}`;
+      }
+
+      const ranked = [...PLAYERS].sort((a, b) => {
+        const diff = (activeTotals[b] || 0) - (activeTotals[a] || 0);
+        if (diff !== 0) return diff;
+        return (PRIOR_WINS[a]?.prevRank || 99) - (PRIOR_WINS[b]?.prevRank || 99);
+      });
+
+      const maxWins = Math.max(1, ...PLAYERS.map(p => activeTotals[p] || 0));
+      const minWins = Math.min(...PLAYERS.map(p => activeTotals[p] || 0));
+      const rowHeight = 56;
+      list.style.height = `${ranked.length * rowHeight}px`;
+
+      let rankNum = 1;
+      const rankByPlayer = {};
+      ranked.forEach((p, idx) => {
+        if (idx > 0 && (activeTotals[p] || 0) < (activeTotals[ranked[idx - 1]] || 0)) {
+          rankNum = idx + 1;
+        }
+        rankByPlayer[p] = rankNum;
+      });
+
+      const existingRows = {};
+      list.querySelectorAll("[data-race-player]").forEach(el => {
+        existingRows[el.getAttribute("data-race-player")] = el;
+      });
+
+      PLAYERS.forEach(player => {
+        const posIndex = ranked.indexOf(player);
+        const total = activeTotals[player] || 0;
+        const weekGain = raceWeekIndex < 11
+          ? (WEEKLY_WINS_BY_PLAYER[player]?.[raceWeekIndex] || 0)
+          : (playerStats[player]?.week12Points || 0);
+        const widthPct = Math.max(12, Math.round((total / maxWins) * 100));
+        const barBg = PLAYER_BAR_GRADIENTS[player] || "linear-gradient(90deg, #22d3ee, #ec4899)";
+        const isLowest = total === minWins && ranked.length > 1;
+
+        let lane = existingRows[player];
+        if (!lane) {
+          lane = document.createElement("div");
+          lane.setAttribute("data-race-player", player);
+          lane.className = "race-lane absolute left-0 right-0 h-12 flex items-center gap-3";
+          lane.innerHTML = `
+            <div class="w-10 text-center font-black text-xs text-cyan-200 shrink-0" data-slot="rank"></div>
+            <div class="w-36 sm:w-48 truncate text-xs sm:text-sm font-black text-white shrink-0" data-slot="name"></div>
+            <div class="flex-1 h-8 rounded-xl bg-[#1d0c38] border border-pink-400/25 overflow-hidden relative flex items-center">
+              <div class="race-bar-fill h-full rounded-xl flex items-center justify-end pr-2.5 shadow" data-slot="bar"></div>
+            </div>
+            <div class="w-24 text-right shrink-0" data-slot="total"></div>
+          `;
+          list.appendChild(lane);
+        }
+
+        lane.style.transform = `translateY(${posIndex * rowHeight}px)`;
+        const rankSlot = lane.querySelector('[data-slot="rank"]');
+        const nameSlot = lane.querySelector('[data-slot="name"]');
+        const barSlot = lane.querySelector('[data-slot="bar"]');
+        const totalSlot = lane.querySelector('[data-slot="total"]');
+
+        if (rankSlot) rankSlot.innerText = `#${rankByPlayer[player]}`;
+        if (nameSlot) nameSlot.innerHTML = `${NICKNAMES[player]} <span class="text-cyan-200/80 font-semibold">(${player})</span>`;
+        if (barSlot) {
+          barSlot.style.width = `${widthPct}%`;
+          barSlot.style.background = barBg;
+          barSlot.innerHTML = `<span class="text-[10px] font-black text-slate-950 bg-white/85 px-1.5 py-0.5 rounded">+${weekGain} wk</span>`;
+        }
+        if (totalSlot) {
+          totalSlot.innerHTML = `
+            <span class="text-sm sm:text-base font-black text-amber-300">${total}</span>
+            ${isLowest ? `<span class="ml-1 text-[9px] font-black px-1.5 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-500/40">WASTED</span>` : ""}
+          `;
+        }
+      });
+    }
 
     function formatNicknameWithName(player) {
       const nick = NICKNAMES[player] || player;
@@ -899,13 +1180,12 @@
         tbody.appendChild(tr);
       });
 
+      latestPlayerStats = playerStats;
       renderLeaderboard(playerStats);
       renderBadges(playerStats, loneWolfPicks);
     }
 
     function getPlayerWantedStars(stats, tierIndex) {
-      // Before any games start, all stars stay empty (☆☆☆☆☆).
-      // As games begin and points accrue, stars fill in, scaled by standings tier.
       const activityScore = stats.week12Points * 2 + stats.startedGames;
       if (activityScore <= 0) return 0;
 
@@ -976,6 +1256,8 @@
         `;
         container.appendChild(tr);
       });
+
+      renderBarRace(playerStats);
     }
 
     function renderBadges(playerStats, loneWolfPicks) {
