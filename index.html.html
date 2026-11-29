@@ -341,32 +341,31 @@
         </table>
       </div>
 
-      <!-- Secondary View: Live Racing Bar Standings (W1 -> Live W12) -->
-      <div id="leaderboard-trend-wrap" class="relative z-10 hidden space-y-4">
-        <div class="bg-[#17092b]/90 border border-cyan-400/25 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-4">
-          <div class="flex items-center gap-3">
-            <button type="button" id="race-play-btn" onclick="toggleRacePlayback()" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-cyan-400 to-pink-500 text-slate-950 text-xs font-black flex items-center gap-1.5 cursor-pointer shadow">
+      <!-- Secondary View: Mobile-Friendly Racing Bar Standings (W1 -> Live W12) -->
+      <div id="leaderboard-trend-wrap" class="relative z-10 hidden space-y-3.5">
+        <div class="bg-[#17092b]/90 border border-cyan-400/25 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <button type="button" id="race-play-btn" onclick="toggleRacePlayback()" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-cyan-400 to-pink-500 text-slate-950 text-xs font-black flex items-center gap-1.5 cursor-pointer shadow shrink-0">
               <i id="race-play-icon" class="fa-solid fa-play"></i>
-              <span id="race-play-label">Play Race</span>
+              <span id="race-play-label">Play</span>
             </button>
-            <div>
-              <div class="text-xs font-extrabold text-white flex items-center gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-white flex items-center gap-2 flex-wrap">
                 <span id="race-week-badge" class="px-2 py-0.5 rounded bg-pink-500/25 border border-pink-400/40 text-pink-200">W12 (LIVE)</span>
-                <span id="race-live-note" class="text-cyan-200 font-semibold">Synced with live Week 12 scores</span>
+                <span id="race-live-note" class="text-cyan-200 font-semibold text-[11px]">Synced with live Week 12 scores</span>
               </div>
-              <div class="text-[10px] text-sub mt-0.5">Scrub across weeks or hit Play to watch cumulative standings race</div>
             </div>
           </div>
 
-          <div class="flex items-center gap-3 flex-1 min-w-[210px] max-w-md">
-            <span class="text-[11px] font-bold text-sub">W1</span>
+          <div class="flex items-center gap-2.5 w-full sm:w-64">
+            <span class="text-[10px] font-bold text-sub">W1</span>
             <input id="race-week-slider" type="range" min="0" max="11" value="11" oninput="handleRaceSlider(this.value)" class="w-full accent-pink-500 cursor-pointer">
-            <span class="text-[11px] font-bold text-cyan-300 whitespace-nowrap">W12 Live</span>
+            <span class="text-[10px] font-bold text-cyan-300 whitespace-nowrap">W12</span>
           </div>
         </div>
 
-        <div class="bg-[#120724]/90 border border-pink-400/30 rounded-2xl p-4 sm:p-5">
-          <div id="race-bars-list" class="relative space-y-3">
+        <div class="bg-[#120724]/90 border border-pink-400/30 rounded-2xl p-3 sm:p-4">
+          <div id="race-bars-list" class="relative">
             <!-- Dynamically Populated Racing Bars -->
           </div>
         </div>
@@ -516,7 +515,7 @@
         currentBtn.className = inactiveClasses;
         trendBtn.className = activeClasses;
         if (title) title.innerHTML = `<i class="fa-solid fa-ranking-star text-cyan-300"></i> Live Season Bar Race (W1 → Live W12)`;
-        if (subtitle) subtitle.innerText = "Racing bar standings inspired by live progression charts • Automatically tracks Live W12 or scrub W1–W12";
+        if (subtitle) subtitle.innerText = "Compact bars by player name • Automatically tracks Live W12 or scrub W1–W12";
       } else {
         stopRacePlayback();
         trendWrap.classList.add("hidden");
@@ -540,7 +539,7 @@
       const icon = document.getElementById("race-play-icon");
       const label = document.getElementById("race-play-label");
       if (icon) icon.className = "fa-solid fa-play";
-      if (label) label.innerText = "Play Race";
+      if (label) label.innerText = "Play";
     }
 
     function toggleRacePlayback() {
@@ -620,12 +619,12 @@
       const isLiveWeek12 = (raceWeekIndex === 11);
 
       if (badge) {
-        badge.innerText = isLiveWeek12 ? "W12 (LIVE)" : `WEEK ${raceWeekIndex + 1}`;
+        badge.innerText = isLiveWeek12 ? "W12 (LIVE)" : `WK ${raceWeekIndex + 1}`;
       }
       if (note) {
         note.innerText = isLiveWeek12
-          ? `Live standings • Synced ${lastSyncedAt || "just now"}`
-          : `Season progression snapshot through Week ${raceWeekIndex + 1}`;
+          ? `Live • ${lastSyncedAt || "just now"}`
+          : `Through Week ${raceWeekIndex + 1}`;
       }
 
       const ranked = [...PLAYERS].sort((a, b) => {
@@ -636,7 +635,7 @@
 
       const maxWins = Math.max(1, ...PLAYERS.map(p => activeTotals[p] || 0));
       const minWins = Math.min(...PLAYERS.map(p => activeTotals[p] || 0));
-      const rowHeight = 56;
+      const rowHeight = 46;
       list.style.height = `${ranked.length * rowHeight}px`;
 
       let rankNum = 1;
@@ -659,7 +658,8 @@
         const weekGain = raceWeekIndex < 11
           ? (WEEKLY_WINS_BY_PLAYER[player]?.[raceWeekIndex] || 0)
           : (playerStats[player]?.week12Points || 0);
-        const widthPct = Math.max(12, Math.round((total / maxWins) * 100));
+        // Shortened proportional bar width (up to ~56% of track) so it never crowds mobile
+        const widthPct = Math.max(10, Math.round((total / maxWins) * 56));
         const barBg = PLAYER_BAR_GRADIENTS[player] || "linear-gradient(90deg, #22d3ee, #ec4899)";
         const isLowest = total === minWins && ranked.length > 1;
 
@@ -667,14 +667,14 @@
         if (!lane) {
           lane = document.createElement("div");
           lane.setAttribute("data-race-player", player);
-          lane.className = "race-lane absolute left-0 right-0 h-12 flex items-center gap-3";
+          lane.className = "race-lane absolute left-0 right-0 h-10 flex items-center gap-2";
           lane.innerHTML = `
-            <div class="w-10 text-center font-black text-xs text-cyan-200 shrink-0" data-slot="rank"></div>
-            <div class="w-36 sm:w-48 truncate text-xs sm:text-sm font-black text-white shrink-0" data-slot="name"></div>
-            <div class="flex-1 h-8 rounded-xl bg-[#1d0c38] border border-pink-400/25 overflow-hidden relative flex items-center">
-              <div class="race-bar-fill h-full rounded-xl flex items-center justify-end pr-2.5 shadow" data-slot="bar"></div>
+            <div class="w-7 text-center font-black text-xs text-cyan-200 shrink-0" data-slot="rank"></div>
+            <div class="w-16 sm:w-24 truncate text-xs sm:text-sm font-black text-white shrink-0" data-slot="name"></div>
+            <div class="flex-1 h-6 rounded-lg bg-[#1d0c38]/80 border border-pink-400/20 overflow-hidden relative flex items-center">
+              <div class="race-bar-fill h-full rounded-lg flex items-center justify-end pr-1.5 shadow" data-slot="bar"></div>
             </div>
-            <div class="w-24 text-right shrink-0" data-slot="total"></div>
+            <div class="w-16 sm:w-24 text-right shrink-0 flex items-center justify-end gap-1" data-slot="total"></div>
           `;
           list.appendChild(lane);
         }
@@ -686,16 +686,16 @@
         const totalSlot = lane.querySelector('[data-slot="total"]');
 
         if (rankSlot) rankSlot.innerText = `#${rankByPlayer[player]}`;
-        if (nameSlot) nameSlot.innerHTML = `${NICKNAMES[player]} <span class="text-cyan-200/80 font-semibold">(${player})</span>`;
+        if (nameSlot) nameSlot.innerText = player;
         if (barSlot) {
           barSlot.style.width = `${widthPct}%`;
           barSlot.style.background = barBg;
-          barSlot.innerHTML = `<span class="text-[10px] font-black text-slate-950 bg-white/85 px-1.5 py-0.5 rounded">+${weekGain} wk</span>`;
+          barSlot.innerHTML = `<span class="text-[9px] font-black text-slate-950 bg-white/90 px-1 py-0.2 rounded">+${weekGain}</span>`;
         }
         if (totalSlot) {
           totalSlot.innerHTML = `
-            <span class="text-sm sm:text-base font-black text-amber-300">${total}</span>
-            ${isLowest ? `<span class="ml-1 text-[9px] font-black px-1.5 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-500/40">WASTED</span>` : ""}
+            <span class="text-xs sm:text-sm font-black text-amber-300">${total}</span>
+            ${isLowest ? `<span class="text-[8px] font-black px-1 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-500/40">WASTED</span>` : ""}
           `;
         }
       });
