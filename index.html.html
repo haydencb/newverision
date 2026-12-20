@@ -411,23 +411,23 @@
               Double Weeks 6 & 11 normalized (÷2)
             </span>
           </div>
-          <div id="scout-streaks-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5"></div>
+          <div id="scout-streaks-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
         </div>
 
         <!-- #3 Contrarian / Solo Reindeer & Sheep Index -->
-        <div class="table-responsive-container rounded-xl border border-amber-300/20">
-          <h3 class="text-xs sm:text-sm font-black uppercase tracking-wider text-emerald-300 px-3 pt-3 pb-2 flex items-center gap-2">
+        <div class="rounded-xl border border-amber-300/20 overflow-hidden">
+          <h3 class="text-xs sm:text-sm font-black uppercase tracking-wider text-emerald-300 px-2.5 sm:px-3 pt-2.5 pb-1.5 flex items-center gap-2">
             ⭐ Solo Reindeer & Sheep Index
           </h3>
-          <table class="w-full text-left border-collapse min-w-[340px]">
+          <table class="w-full text-left border-collapse table-fixed">
             <thead>
-              <tr class="table-head text-xs uppercase tracking-wider font-bold border-b">
-                <th class="py-2.5 px-3 sticky-col-head">Elf</th>
-                <th class="py-2.5 px-3 text-center">Season Solo (W–L)</th>
-                <th class="py-2.5 px-3 text-center">Sheep Index</th>
+              <tr class="table-head text-[10px] sm:text-xs uppercase tracking-wider font-bold border-b">
+                <th class="py-2 px-2 sm:px-3 w-[48%]">Elf</th>
+                <th class="py-2 px-1.5 sm:px-3 w-[26%] text-center">Solo (W–L)</th>
+                <th class="py-2 px-1.5 sm:px-3 w-[26%] text-center">Sheep %</th>
               </tr>
             </thead>
-            <tbody id="scout-contrarian-body" class="divide-y divide-custom text-xs sm:text-sm font-medium"></tbody>
+            <tbody id="scout-contrarian-body" class="divide-y divide-custom text-[11px] sm:text-sm font-medium"></tbody>
           </table>
         </div>
 
@@ -438,8 +438,6 @@
           </h3>
           <div id="scout-teams-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
         </div>
-
-
       </div>
     </section>
 
@@ -688,9 +686,9 @@
 
         return `
           <tr class="hover:bg-white/5">
-            <td class="py-2.5 px-3 sticky-col font-black text-main whitespace-nowrap">${formatLeaderboardLabel(player)}</td>
-            <td class="py-2.5 px-3 text-center text-amber-300 font-extrabold whitespace-nowrap">${soloRecord}</td>
-            <td class="py-2.5 px-3 text-center text-emerald-300 font-extrabold whitespace-nowrap">${seasonSheep}</td>
+            <td class="py-1.5 sm:py-2.5 px-2 sm:px-3 font-black text-main truncate" title="${NICKNAMES[player] || player} (${player})">${formatLeaderboardLabel(player)}</td>
+            <td class="py-1.5 sm:py-2.5 px-1.5 sm:px-3 text-center text-amber-300 font-extrabold whitespace-nowrap">${soloRecord}</td>
+            <td class="py-1.5 sm:py-2.5 px-1.5 sm:px-3 text-center text-emerald-300 font-extrabold whitespace-nowrap">${seasonSheep}</td>
           </tr>
         `;
       }).join("");
@@ -1469,7 +1467,6 @@
         `;
       }).join("");
     }
-
 
     function renderBadges(playerStats, loneWolfPicks) {
       const container = document.getElementById("badges-container");
