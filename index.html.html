@@ -438,6 +438,8 @@
           </h3>
           <div id="scout-teams-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
         </div>
+
+
       </div>
     </section>
 
@@ -551,6 +553,8 @@
       }
     };
 
+    const SHEET_TEAM_RECORDS = {"Dad": {"Broncos": [7, 0], "Vikings": [5, 0], "Patriots": [4, 0], "Lions": [10, 1], "49ers": [9, 1], "Chiefs": [7, 1], "Steelers": [5, 1], "Bears": [7, 2], "Bills": [7, 2], "Seahawks": [6, 2], "Packers": [5, 2], "Panthers": [5, 2], "Rams": [5, 2], "Bengals": [7, 3], "Jaguars": [6, 3], "Browns": [2, 1], "Colts": [2, 1], "Commanders": [2, 1], "Giants": [3, 2], "Cowboys": [3, 3], "Buccaneers": [2, 2], "Eagles": [2, 2], "Jets": [2, 2], "Ravens": [2, 2], "Raiders": [1, 1], "Saints": [1, 1], "Texans": [3, 7], "Chargers": [0, 4], "Falcons": [0, 2], "Cardinals": [0, 1], "Titans": [0, 1]}, "Mom": {"Vikings": [7, 0], "Broncos": [6, 0], "Lions": [10, 1], "49ers": [9, 1], "Steelers": [6, 1], "Packers": [4, 1], "Patriots": [4, 1], "Bills": [7, 2], "Chiefs": [7, 2], "Bears": [6, 2], "Seahawks": [6, 2], "Buccaneers": [3, 1], "Panthers": [5, 2], "Rams": [5, 2], "Bengals": [7, 3], "Jaguars": [6, 3], "Cowboys": [4, 2], "Browns": [2, 1], "Colts": [2, 1], "Giants": [2, 1], "Jets": [3, 2], "Ravens": [3, 2], "Commanders": [2, 2], "Eagles": [2, 2], "Raiders": [1, 1], "Saints": [1, 1], "Texans": [3, 5], "Chargers": [0, 4], "Falcons": [0, 2], "Cardinals": [0, 1], "Titans": [0, 1]}, "Hunter": {"49ers": [8, 0], "Broncos": [5, 0], "Lions": [7, 1], "Vikings": [6, 1], "Bengals": [7, 2], "Steelers": [3, 1], "Bears": [5, 2], "Bills": [5, 2], "Chiefs": [5, 2], "Seahawks": [4, 2], "Buccaneers": [2, 1], "Patriots": [2, 1], "Jaguars": [6, 4], "Rams": [3, 2], "Packers": [3, 3], "Browns": [2, 2], "Commanders": [2, 2], "Eagles": [2, 2], "Cowboys": [1, 1], "Giants": [1, 1], "Colts": [3, 4], "Ravens": [3, 4], "Panthers": [2, 3], "Raiders": [2, 3], "Texans": [3, 6], "Jets": [2, 4], "Cardinals": [1, 3], "Chargers": [1, 4], "Saints": [1, 4], "Falcons": [1, 5], "Titans": [0, 3], "Dolphins": [0, 2]}, "Abby": {"Vikings": [7, 0], "Broncos": [6, 0], "Lions": [10, 1], "49ers": [9, 1], "Bears": [6, 1], "Packers": [5, 1], "Patriots": [5, 1], "Steelers": [5, 1], "Bills": [7, 2], "Chiefs": [7, 2], "Giants": [3, 1], "Jaguars": [5, 2], "Seahawks": [5, 2], "Bengals": [7, 3], "Panthers": [4, 2], "Rams": [4, 2], "Ravens": [4, 2], "Buccaneers": [2, 1], "Colts": [2, 1], "Browns": [3, 2], "Cowboys": [3, 2], "Jets": [3, 2], "Eagles": [2, 2], "Raiders": [1, 1], "Commanders": [2, 3], "Saints": [1, 2], "Texans": [3, 7], "Chargers": [0, 4], "Cardinals": [0, 2], "Falcons": [0, 1]}, "Adam": {"Lions": [9, 1], "49ers": [7, 1], "Broncos": [7, 1], "Chiefs": [7, 1], "Bengals": [8, 2], "Vikings": [7, 2], "Bills": [6, 2], "Seahawks": [6, 2], "Jets": [3, 1], "Patriots": [3, 1], "Bears": [5, 2], "Steelers": [5, 2], "Panthers": [4, 2], "Rams": [4, 2], "Commanders": [2, 1], "Raiders": [2, 1], "Jaguars": [7, 4], "Buccaneers": [3, 2], "Ravens": [3, 2], "Colts": [2, 2], "Giants": [2, 2], "Packers": [2, 2], "Cowboys": [2, 3], "Eagles": [2, 4], "Browns": [1, 2], "Texans": [2, 5], "Chargers": [0, 3], "Falcons": [0, 3], "Titans": [0, 3], "Saints": [0, 2], "Cardinals": [0, 1]}, "Hayden": {"Lions": [9, 0], "Chiefs": [7, 0], "49ers": [5, 0], "Vikings": [4, 0], "Broncos": [7, 1], "Bears": [6, 1], "Bills": [7, 2], "Bengals": [9, 3], "Giants": [3, 1], "Jaguars": [4, 2], "Packers": [4, 2], "Panthers": [4, 2], "Patriots": [4, 2], "Rams": [4, 2], "Raiders": [2, 1], "Seahawks": [5, 3], "Jets": [3, 2], "Buccaneers": [4, 3], "Ravens": [4, 4], "Cowboys": [3, 3], "Commanders": [2, 2], "Eagles": [2, 2], "Texans": [2, 2], "Steelers": [1, 1], "Colts": [3, 5], "Browns": [2, 4], "Cardinals": [1, 2], "Falcons": [1, 2], "Titans": [1, 2], "Chargers": [0, 3], "Saints": [0, 2], "Dolphins": [0, 1]}, "V": {"Vikings": [8, 0], "Broncos": [7, 0], "Packers": [5, 0], "Patriots": [3, 0], "Saints": [2, 0], "Lions": [10, 1], "49ers": [8, 1], "Giants": [4, 1], "Steelers": [4, 1], "Bears": [7, 2], "Bengals": [7, 2], "Bills": [7, 2], "Jaguars": [7, 2], "Chiefs": [6, 2], "Jets": [3, 1], "Rams": [3, 1], "Seahawks": [6, 3], "Panthers": [4, 2], "Browns": [3, 2], "Ravens": [3, 3], "Buccaneers": [2, 2], "Colts": [2, 2], "Commanders": [2, 2], "Cowboys": [2, 3], "Eagles": [2, 3], "Raiders": [2, 3], "Dolphins": [1, 2], "Texans": [2, 5], "Chargers": [0, 3], "Cardinals": [0, 1], "Falcons": [0, 1]}};
+
     const SHEET_H2H_DATA = {"Dad": {"Mom": {"w": 4, "l": 7}, "Hunter": {"w": 35, "l": 13}, "Abby": {"w": 9, "l": 10}, "Adam": {"w": 18, "l": 9}, "Hayden": {"w": 29, "l": 22}, "V": {"w": 16, "l": 18}}, "Mom": {"Dad": {"w": 7, "l": 4}, "Hunter": {"w": 37, "l": 12}, "Abby": {"w": 11, "l": 9}, "Adam": {"w": 18, "l": 6}, "Hayden": {"w": 29, "l": 19}, "V": {"w": 18, "l": 17}}, "Hunter": {"Dad": {"w": 13, "l": 35}, "Mom": {"w": 12, "l": 37}, "Abby": {"w": 17, "l": 40}, "Adam": {"w": 17, "l": 30}, "Hayden": {"w": 28, "l": 43}, "V": {"w": 19, "l": 43}}, "Abby": {"Dad": {"w": 10, "l": 9}, "Mom": {"w": 9, "l": 11}, "Hunter": {"w": 40, "l": 17}, "Adam": {"w": 23, "l": 13}, "Hayden": {"w": 30, "l": 22}, "V": {"w": 18, "l": 19}}, "Adam": {"Dad": {"w": 9, "l": 18}, "Mom": {"w": 6, "l": 18}, "Hunter": {"w": 30, "l": 17}, "Abby": {"w": 13, "l": 23}, "Hayden": {"w": 25, "l": 27}, "V": {"w": 18, "l": 29}}, "Hayden": {"Dad": {"w": 22, "l": 29}, "Mom": {"w": 19, "l": 29}, "Hunter": {"w": 43, "l": 28}, "Abby": {"w": 22, "l": 30}, "Adam": {"w": 27, "l": 25}, "V": {"w": 25, "l": 34}}, "V": {"Dad": {"w": 18, "l": 16}, "Mom": {"w": 17, "l": 18}, "Hunter": {"w": 43, "l": 19}, "Abby": {"w": 19, "l": 18}, "Adam": {"w": 29, "l": 18}, "Hayden": {"w": 34, "l": 25}}};
 
     const SHEET_STREAK_DATA = {"Dad": {"bestRun": 21, "streak": "W3", "bestWeek": "W13 (16)", "adjNote": "W6/W11 ÷2", "bestRunSpan": "W8–W10"}, "Mom": {"bestRun": 13, "streak": "W3", "bestWeek": "W13 (17)", "adjNote": "W6/W11 ÷2", "bestRunSpan": "W8–W9"}, "Hunter": {"bestRun": 6, "streak": "L2", "bestWeek": "W13 (11)", "adjNote": "W6/W11 ÷2", "bestRunSpan": "W4"}, "Abby": {"bestRun": 11, "streak": "W3", "bestWeek": "W13 (16)", "adjNote": "W6/W11 ÷2", "bestRunSpan": "W8–W9"}, "Adam": {"bestRun": 9, "streak": "L1", "bestWeek": "W13 (14)", "adjNote": "W6/W11 ÷2", "bestRunSpan": "W7–W8"}, "Hayden": {"bestRun": 10, "streak": "W2", "bestWeek": "W13 (16)", "adjNote": "W6/W11 ÷2", "bestRunSpan": "W7–W8"}, "V": {"bestRun": 10, "streak": "W3", "bestWeek": "W13 (15)", "adjNote": "W6/W11 ÷2", "bestRunSpan": "W7–W8"}};
@@ -659,6 +663,17 @@
       }
     }
 
+    let expandedTeamPlayers = new Set();
+
+    function toggleTeamRecords(player) {
+      if (expandedTeamPlayers.has(player)) {
+        expandedTeamPlayers.delete(player);
+      } else {
+        expandedTeamPlayers.add(player);
+      }
+      renderScoutReport();
+    }
+
     function renderScoutReport() {
       const contrarianBody = document.getElementById("scout-contrarian-body");
       const teamsGrid = document.getElementById("scout-teams-grid");
@@ -697,6 +712,24 @@
         const sheet = hasSheet ? SHEET_SCOUT_DATA[player] : null;
         const homerText = sheet?.homer ? `${sheet.homer.team} (${sheet.homer.record}, ${sheet.homer.picks})` : "—";
         const kryptoniteText = sheet?.kryptonite ? `${sheet.kryptonite.team} (${sheet.kryptonite.record})` : "—";
+        const isExpanded = expandedTeamPlayers.has(player);
+        const recordsObj = (typeof SHEET_TEAM_RECORDS !== 'undefined' && SHEET_TEAM_RECORDS[player]) ? SHEET_TEAM_RECORDS[player] : {};
+        const recordEntries = Object.entries(recordsObj);
+
+        const rowsHTML = recordEntries.map(([team, wl]) => {
+          const w = wl[0];
+          const l = wl[1];
+          const tot = w + l;
+          const pct = tot > 0 ? Math.round((w / tot) * 100) : 0;
+          const colorCls = pct >= 70 ? "text-emerald-300" : (pct <= 40 ? "text-red-300" : "text-amber-200");
+          return `
+            <tr class="border-t border-white/10">
+              <td class="py-1 pr-2 font-semibold text-main truncate">${team}</td>
+              <td class="py-1 px-1.5 text-center font-bold ${colorCls} whitespace-nowrap">${w}-${l}</td>
+              <td class="py-1 pl-1.5 text-right text-sub whitespace-nowrap">${pct}%</td>
+            </tr>
+          `;
+        }).join("");
 
         return `
           <div class="bg-[#0b1f15]/90 border border-amber-300/25 rounded-xl p-3 space-y-1.5">
@@ -709,6 +742,30 @@
               <span class="text-red-300 font-bold shrink-0">🎁 Kryptonite:</span>
               <span class="text-red-200 font-semibold text-right truncate">${kryptoniteText}</span>
             </div>
+            <button
+              type="button"
+              onclick="toggleTeamRecords('${player}')"
+              class="w-full mt-1.5 py-1.5 px-2.5 rounded-lg bg-[#14532d]/50 hover:bg-[#14532d]/80 border border-emerald-400/30 text-[11px] font-bold text-emerald-100 flex items-center justify-between transition-colors cursor-pointer"
+            >
+              <span>${isExpanded ? 'Hide' : 'Show'} All NFL Team Records (${recordEntries.length})</span>
+              <i class="fa-solid ${isExpanded ? 'fa-chevron-up' : 'fa-chevron-down'} text-[10px]"></i>
+            </button>
+            ${isExpanded ? `
+              <div class="mt-2 pt-1.5 border-t border-amber-300/20 max-h-60 overflow-y-auto pr-1">
+                <table class="w-full text-[11px] border-collapse">
+                  <thead>
+                    <tr class="text-[10px] uppercase tracking-wider text-sub">
+                      <th class="text-left pb-1">Team</th>
+                      <th class="text-center pb-1">W–L</th>
+                      <th class="text-right pb-1">Win %</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${rowsHTML}
+                  </tbody>
+                </table>
+              </div>
+            ` : ''}
           </div>
         `;
       }).join("");
@@ -1468,6 +1525,7 @@
       }).join("");
     }
 
+
     function renderBadges(playerStats, loneWolfPicks) {
       const container = document.getElementById("badges-container");
       container.innerHTML = "";
@@ -1519,5 +1577,69 @@
     fetchNFLScores();
     setInterval(fetchNFLScores, 30000);
   </script>
+
+  <!-- Floating Family Chat Drawer (Option 3: Drop-in Embed) -->
+  <div id="workshop-chat-widget" class="fixed bottom-4 right-4 z-50 flex flex-col items-end gap-2">
+    <!-- Collapsible Chat Panel -->
+    <div id="chat-drawer" class="hidden w-[calc(100vw-2rem)] sm:w-[340px] h-[440px] max-h-[72vh] rounded-2xl overflow-hidden border border-amber-300/40 bg-[#0b1f15]/95 shadow-2xl flex flex-col backdrop-blur-md">
+      <div class="px-3.5 py-2.5 bg-gradient-to-r from-[#14532d] to-[#7f1d1d] border-b border-amber-300/30 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-base">💬</span>
+          <div>
+            <div class="text-xs font-black text-white uppercase tracking-wider leading-tight">Brockbank Banter</div>
+            <div class="text-[10px] text-amber-200/90 leading-tight">Live Family Chat</div>
+          </div>
+        </div>
+        <button type="button" onclick="toggleChatDrawer()" class="w-7 h-7 rounded-lg bg-black/25 hover:bg-black/45 text-white flex items-center justify-center text-xs cursor-pointer" aria-label="Close chat">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Embed Container -->
+      <div id="chat-embed-container" class="flex-1 w-full bg-[#071910] relative overflow-hidden">
+        <iframe
+          src="https://my.cbox.ws/BrockbankBanter"
+          title="Brockbank Banter Chat"
+          width="100%"
+          height="100%"
+          allowtransparency="yes"
+          allow="autoplay"
+          frameborder="0"
+          marginheight="0"
+          marginwidth="0"
+          scrolling="auto"
+          style="width:100%; height:100%; border:0;"
+        ></iframe>
+      </div>
+    </div>
+
+    <!-- Toggle Button -->
+    <button
+      type="button"
+      id="chat-toggle-btn"
+      onclick="toggleChatDrawer()"
+      class="flex items-center gap-2 px-4 py-2.5 rounded-full btn-crimson border border-amber-300/50 shadow-xl font-extrabold text-xs sm:text-sm cursor-pointer active:scale-95 transition-transform"
+    >
+      <span id="chat-toggle-icon">💬</span>
+      <span>Elf Chat</span>
+    </button>
+  </div>
+
+  <script>
+    function toggleChatDrawer() {
+      const drawer = document.getElementById("chat-drawer");
+      const icon = document.getElementById("chat-toggle-icon");
+      if (!drawer) return;
+      const isHidden = drawer.classList.contains("hidden");
+      if (isHidden) {
+        drawer.classList.remove("hidden");
+        if (icon) icon.innerText = "✖️";
+      } else {
+        drawer.classList.add("hidden");
+        if (icon) icon.innerText = "💬";
+      }
+    }
+  </script>
+
 </body>
 </html>
