@@ -302,13 +302,16 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <!-- Secondary View Toggle -->
-          <div class="inline-flex rounded-xl bg-[#0a2116] p-1 border border-amber-300/25">
+          <!-- View Toggle -->
+          <div class="flex flex-wrap rounded-xl bg-[#0a2116] p-1 border border-amber-300/25 gap-1 w-full sm:w-auto">
             <button type="button" id="btn-view-current" onclick="setLeaderboardView('current')" class="px-3 py-1.5 text-xs font-extrabold rounded-lg transition-all btn-evergreen shadow-sm cursor-pointer">
               🎄 Nice List
             </button>
             <button type="button" id="btn-view-trend" onclick="setLeaderboardView('trend')" class="px-3 py-1.5 text-xs font-extrabold rounded-lg transition-all text-sub hover:text-main cursor-pointer">
               🎁 Sleigh Race
+            </button>
+            <button type="button" id="btn-view-scout" onclick="setLeaderboardView('scout')" class="px-3 py-1.5 text-xs font-extrabold rounded-lg transition-all text-sub hover:text-main cursor-pointer">
+              🦌 Scout Report
             </button>
           </div>
 
@@ -377,6 +380,67 @@
           </div>
         </div>
       </div>
+
+      <!-- Third View: Scout Report (#2 Homer/Kryptonite + #3 Solo Reindeer/Sheep Index) -->
+      <div id="leaderboard-scout-wrap" class="relative z-10 hidden space-y-6">
+        <div class="bg-[#0a2116] border border-amber-300/30 rounded-xl p-3 sm:p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="text-xs text-sub leading-relaxed">
+            <span class="font-extrabold text-amber-300">🎁 Sheet Sync:</span>
+            <span id="scout-data-status">Loaded historical Google Sheets scout metrics (W1–W15)</span>
+          </div>
+          <span class="xmas-tag text-[10px] font-black uppercase px-2 py-0.5 rounded self-start sm:self-auto shrink-0">🎄 W1–W15 SYNCED</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="bg-[#14532d]/30 border border-emerald-400/30 rounded-xl px-3.5 py-2.5 text-[11px] sm:text-xs text-emerald-100 leading-relaxed">
+            <span class="font-black text-amber-300">🐑 What is Sheep Index?</span> The % of games where an elf picked the majority/consensus team. Higher = follows the herd; lower = contrarian / lone-wolf picks.
+          </div>
+          <div class="bg-[#340d12]/40 border border-red-400/30 rounded-xl px-3.5 py-2.5 text-[11px] sm:text-xs text-amber-100 leading-relaxed flex flex-col justify-center">
+            <div><span class="font-black text-emerald-300">🎯 Crowd Accuracy (W1–W15):</span> <span class="font-extrabold">126 / 175 (72%)</span> on decided games.</div>
+            <div class="text-[10px] text-sub mt-0.5">Longest heater: <span class="text-amber-300 font-bold">Dad (21 straight)</span></div>
+          </div>
+        </div>
+
+        <!-- Form & Streaks Grid -->
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <h3 class="text-xs sm:text-sm font-black uppercase tracking-wider text-amber-300 flex items-center gap-2">
+              🔥 Season Form, Best Runs & Streaks
+            </h3>
+            <span class="text-[10px] font-bold text-emerald-200 bg-[#14532d]/60 border border-emerald-400/30 px-2 py-0.5 rounded-full">
+              Double Weeks 6 & 11 normalized (÷2)
+            </span>
+          </div>
+          <div id="scout-streaks-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5"></div>
+        </div>
+
+        <!-- #3 Contrarian / Solo Reindeer & Sheep Index -->
+        <div class="table-responsive-container rounded-xl border border-amber-300/20">
+          <h3 class="text-xs sm:text-sm font-black uppercase tracking-wider text-emerald-300 px-3 pt-3 pb-2 flex items-center gap-2">
+            ⭐ Solo Reindeer & Sheep Index
+          </h3>
+          <table class="w-full text-left border-collapse min-w-[340px]">
+            <thead>
+              <tr class="table-head text-xs uppercase tracking-wider font-bold border-b">
+                <th class="py-2.5 px-3 sticky-col-head">Elf</th>
+                <th class="py-2.5 px-3 text-center">Season Solo (W–L)</th>
+                <th class="py-2.5 px-3 text-center">Sheep Index</th>
+              </tr>
+            </thead>
+            <tbody id="scout-contrarian-body" class="divide-y divide-custom text-xs sm:text-sm font-medium"></tbody>
+          </table>
+        </div>
+
+        <!-- #2 Team Homer & Kryptonite -->
+        <div>
+          <h3 class="text-sm font-black uppercase tracking-wider text-red-300 mb-2.5 flex items-center gap-2">
+            🎄 Team Homer & Kryptonite Badges
+          </h3>
+          <div id="scout-teams-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+        </div>
+
+
+      </div>
     </section>
 
     <!-- Highlights Section -->
@@ -443,6 +507,56 @@
       "V": "Hater Tater Elf"
     };
 
+    // Computed from RESULTS as of WEEK 15 - Copy of Results.csv
+    const SHEET_SCOUT_DATA = {
+      "Dad": {
+        "soloRecord": "0-1",
+        "sheepPct": 95,
+        "homer": { "team": "Lions", "record": "10-1", "picks": 11 },
+        "kryptonite": { "team": "Chargers", "record": "0-4" }
+      },
+      "Mom": {
+        "soloRecord": "1-0",
+        "sheepPct": 96,
+        "homer": { "team": "Lions", "record": "10-1", "picks": 11 },
+        "kryptonite": { "team": "Chargers", "record": "0-4" }
+      },
+      "Hunter": {
+        "soloRecord": "5-17",
+        "sheepPct": 72,
+        "homer": { "team": "Bengals", "record": "7-2", "picks": 10 },
+        "kryptonite": { "team": "Titans", "record": "0-3" }
+      },
+      "Abby": {
+        "soloRecord": "1-3",
+        "sheepPct": 90,
+        "homer": { "team": "Lions", "record": "10-1", "picks": 11 },
+        "kryptonite": { "team": "Chargers", "record": "0-4" }
+      },
+      "Adam": {
+        "soloRecord": "1-5",
+        "sheepPct": 88,
+        "homer": { "team": "Jaguars", "record": "7-4", "picks": 12 },
+        "kryptonite": { "team": "Titans", "record": "0-3" }
+      },
+      "Hayden": {
+        "soloRecord": "8-11",
+        "sheepPct": 73,
+        "homer": { "team": "Bengals", "record": "9-3", "picks": 12 },
+        "kryptonite": { "team": "Chargers", "record": "0-3" }
+      },
+      "V": {
+        "soloRecord": "3-8",
+        "sheepPct": 82,
+        "homer": { "team": "Lions", "record": "10-1", "picks": 11 },
+        "kryptonite": { "team": "Chargers", "record": "0-3" }
+      }
+    };
+
+    const SHEET_H2H_DATA = {"Dad": {"Mom": {"w": 4, "l": 7}, "Hunter": {"w": 35, "l": 13}, "Abby": {"w": 9, "l": 10}, "Adam": {"w": 18, "l": 9}, "Hayden": {"w": 29, "l": 22}, "V": {"w": 16, "l": 18}}, "Mom": {"Dad": {"w": 7, "l": 4}, "Hunter": {"w": 37, "l": 12}, "Abby": {"w": 11, "l": 9}, "Adam": {"w": 18, "l": 6}, "Hayden": {"w": 29, "l": 19}, "V": {"w": 18, "l": 17}}, "Hunter": {"Dad": {"w": 13, "l": 35}, "Mom": {"w": 12, "l": 37}, "Abby": {"w": 17, "l": 40}, "Adam": {"w": 17, "l": 30}, "Hayden": {"w": 28, "l": 43}, "V": {"w": 19, "l": 43}}, "Abby": {"Dad": {"w": 10, "l": 9}, "Mom": {"w": 9, "l": 11}, "Hunter": {"w": 40, "l": 17}, "Adam": {"w": 23, "l": 13}, "Hayden": {"w": 30, "l": 22}, "V": {"w": 18, "l": 19}}, "Adam": {"Dad": {"w": 9, "l": 18}, "Mom": {"w": 6, "l": 18}, "Hunter": {"w": 30, "l": 17}, "Abby": {"w": 13, "l": 23}, "Hayden": {"w": 25, "l": 27}, "V": {"w": 18, "l": 29}}, "Hayden": {"Dad": {"w": 22, "l": 29}, "Mom": {"w": 19, "l": 29}, "Hunter": {"w": 43, "l": 28}, "Abby": {"w": 22, "l": 30}, "Adam": {"w": 27, "l": 25}, "V": {"w": 25, "l": 34}}, "V": {"Dad": {"w": 18, "l": 16}, "Mom": {"w": 17, "l": 18}, "Hunter": {"w": 43, "l": 19}, "Abby": {"w": 19, "l": 18}, "Adam": {"w": 29, "l": 18}, "Hayden": {"w": 34, "l": 25}}};
+
+    const SHEET_STREAK_DATA = {"Dad": {"bestRun": 21, "streak": "W3", "bestWeek": "W13 (16)", "adjNote": "W6/W11 ÷2", "bestRunSpan": "W8–W10"}, "Mom": {"bestRun": 13, "streak": "W3", "bestWeek": "W13 (17)", "adjNote": "W6/W11 ÷2", "bestRunSpan": "W8–W9"}, "Hunter": {"bestRun": 6, "streak": "L2", "bestWeek": "W13 (11)", "adjNote": "W6/W11 ÷2", "bestRunSpan": "W4"}, "Abby": {"bestRun": 11, "streak": "W3", "bestWeek": "W13 (16)", "adjNote": "W6/W11 ÷2", "bestRunSpan": "W8–W9"}, "Adam": {"bestRun": 9, "streak": "L1", "bestWeek": "W13 (14)", "adjNote": "W6/W11 ÷2", "bestRunSpan": "W7–W8"}, "Hayden": {"bestRun": 10, "streak": "W2", "bestWeek": "W13 (16)", "adjNote": "W6/W11 ÷2", "bestRunSpan": "W7–W8"}, "V": {"bestRun": 10, "streak": "W3", "bestWeek": "W13 (15)", "adjNote": "W6/W11 ÷2", "bestRunSpan": "W7–W8"}};
+
     const PLAYER_BAR_GRADIENTS = {
       "V": "linear-gradient(90deg, #991b1b 0%, #dc2626 100%)",
       "Mom": "linear-gradient(90deg, #14532d 0%, #16a34a 100%)",
@@ -504,30 +618,40 @@
     }
 
     function setLeaderboardView(view) {
-      leaderboardView = view === "trend" ? "trend" : "current";
+      leaderboardView = ["trend", "scout"].includes(view) ? view : "current";
       const currentWrap = document.getElementById("leaderboard-current-wrap");
       const trendWrap = document.getElementById("leaderboard-trend-wrap");
+      const scoutWrap = document.getElementById("leaderboard-scout-wrap");
       const currentBtn = document.getElementById("btn-view-current");
       const trendBtn = document.getElementById("btn-view-trend");
+      const scoutBtn = document.getElementById("btn-view-scout");
       const title = document.getElementById("leaderboard-title");
       const subtitle = document.getElementById("leaderboard-subtitle");
 
       const activeClasses = "px-3 py-1.5 text-xs font-extrabold rounded-lg transition-all btn-evergreen shadow-sm cursor-pointer";
       const inactiveClasses = "px-3 py-1.5 text-xs font-extrabold rounded-lg transition-all text-sub hover:text-main cursor-pointer";
 
+      stopRacePlayback();
+      currentWrap.classList.add("hidden");
+      trendWrap.classList.add("hidden");
+      scoutWrap.classList.add("hidden");
+      currentBtn.className = inactiveClasses;
+      trendBtn.className = inactiveClasses;
+      scoutBtn.className = inactiveClasses;
+
       if (leaderboardView === "trend") {
-        currentWrap.classList.add("hidden");
         trendWrap.classList.remove("hidden");
-        currentBtn.className = inactiveClasses;
         trendBtn.className = activeClasses;
         if (title) title.innerHTML = `🎁 Live Sleigh Bar Race (W1 → Live W15) 🎄`;
         if (subtitle) subtitle.innerText = "F1-style interval behind the elf ahead • Scrub W1–W15 or hit Play";
+      } else if (leaderboardView === "scout") {
+        scoutWrap.classList.remove("hidden");
+        scoutBtn.className = activeClasses;
+        if (title) title.innerHTML = `🦌 Holiday Scout Report (Solo Reindeer & Team Badges) 🎁`;
+        if (subtitle) subtitle.innerText = "Contrarian/Sheep Index + Homer & Kryptonite teams from your Google Sheet";
       } else {
-        stopRacePlayback();
-        trendWrap.classList.add("hidden");
         currentWrap.classList.remove("hidden");
         currentBtn.className = activeClasses;
-        trendBtn.className = inactiveClasses;
         if (title) title.innerHTML = `🎄 Elves Standings (Through Week 14 + Week 15) 🎁`;
         if (subtitle) subtitle.innerText = "Rank pinned left • Holiday nickname & name • Wk 15 presents, Total & Prior wins";
       }
@@ -535,6 +659,61 @@
       if (latestPlayerStats) {
         renderLeaderboard(latestPlayerStats);
       }
+    }
+
+    function renderScoutReport() {
+      const contrarianBody = document.getElementById("scout-contrarian-body");
+      const teamsGrid = document.getElementById("scout-teams-grid");
+      const statusEl = document.getElementById("scout-data-status");
+      if (!contrarianBody || !teamsGrid) return;
+
+      const hasSheet = Boolean(SHEET_SCOUT_DATA);
+
+      if (statusEl) {
+        statusEl.innerText = hasSheet
+          ? "Loaded historical Google Sheets scout metrics (W1–W15)"
+          : "Awaiting Google Sheet export for historical scout metrics";
+      }
+
+      const sortedPlayers = [...PLAYERS].sort((a, b) => {
+        const sheepA = hasSheet && SHEET_SCOUT_DATA[a]?.sheepPct != null ? SHEET_SCOUT_DATA[a].sheepPct : -1;
+        const sheepB = hasSheet && SHEET_SCOUT_DATA[b]?.sheepPct != null ? SHEET_SCOUT_DATA[b].sheepPct : -1;
+        return sheepB - sheepA;
+      });
+
+      contrarianBody.innerHTML = sortedPlayers.map(player => {
+        const sheet = hasSheet ? SHEET_SCOUT_DATA[player] : null;
+        const soloRecord = sheet?.soloRecord || "—";
+        const seasonSheep = sheet?.sheepPct != null ? `${sheet.sheepPct}%` : "—";
+
+        return `
+          <tr class="hover:bg-white/5">
+            <td class="py-2.5 px-3 sticky-col font-black text-main whitespace-nowrap">${formatLeaderboardLabel(player)}</td>
+            <td class="py-2.5 px-3 text-center text-amber-300 font-extrabold whitespace-nowrap">${soloRecord}</td>
+            <td class="py-2.5 px-3 text-center text-emerald-300 font-extrabold whitespace-nowrap">${seasonSheep}</td>
+          </tr>
+        `;
+      }).join("");
+
+      teamsGrid.innerHTML = sortedPlayers.map(player => {
+        const sheet = hasSheet ? SHEET_SCOUT_DATA[player] : null;
+        const homerText = sheet?.homer ? `${sheet.homer.team} (${sheet.homer.record}, ${sheet.homer.picks})` : "—";
+        const kryptoniteText = sheet?.kryptonite ? `${sheet.kryptonite.team} (${sheet.kryptonite.record})` : "—";
+
+        return `
+          <div class="bg-[#0b1f15]/90 border border-amber-300/25 rounded-xl p-3 space-y-1.5">
+            <div class="font-black text-xs sm:text-sm text-main">${formatLeaderboardLabel(player)}</div>
+            <div class="text-[11px] sm:text-xs flex items-center justify-between gap-2">
+              <span class="text-emerald-300 font-bold shrink-0">🎄 Homer:</span>
+              <span class="text-main font-semibold text-right truncate">${homerText}</span>
+            </div>
+            <div class="text-[11px] sm:text-xs flex items-center justify-between gap-2">
+              <span class="text-red-300 font-bold shrink-0">🎁 Kryptonite:</span>
+              <span class="text-red-200 font-semibold text-right truncate">${kryptoniteText}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
     function stopRacePlayback() {
@@ -1239,7 +1418,58 @@
       });
 
       renderBarRace(playerStats);
+      renderScoutReport();
+      renderScoutStreaks();
     }
+
+    const DOUBLE_WEEKS = new Set([6, 11]);
+
+    function getAdjustedPeakWeek(player) {
+      const w1To14 = WEEKLY_WINS_BY_PLAYER[player] || [];
+      const w15Pts = latestPlayerStats?.[player]?.week15Points ?? 0;
+      const allWeeks = [...w1To14, w15Pts];
+      let best = { week: 1, norm: -1, raw: 0, isDouble: false };
+      allWeeks.forEach((rawWins, idx) => {
+        const wk = idx + 1;
+        const isDouble = DOUBLE_WEEKS.has(wk);
+        const norm = isDouble ? rawWins / 2 : rawWins;
+        if (norm > best.norm) {
+          best = { week: wk, norm, raw: rawWins, isDouble };
+        }
+      });
+      return best.isDouble
+        ? `W${best.week} (${best.norm.toFixed(1)}/slate)`
+        : `W${best.week} (${best.raw})`;
+    }
+
+    function renderScoutStreaks() {
+      const grid = document.getElementById("scout-streaks-grid");
+      if (!grid) return;
+      grid.innerHTML = PLAYERS.map(p => {
+        const s = SHEET_STREAK_DATA?.[p] || {};
+        const isWinStreak = (s.streak || "").startsWith("W");
+        const streakColor = isWinStreak ? "text-emerald-300" : "text-red-300";
+        const adjPeak = getAdjustedPeakWeek(p);
+        return `
+          <div class="bg-[#0b1f15]/90 border border-amber-300/20 rounded-xl p-3 space-y-1">
+            <div class="font-black text-xs text-main">${formatLeaderboardLabel(p)}</div>
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="text-sub">Streak</span>
+              <span class="font-black ${streakColor}">${s.streak || "—"}</span>
+            </div>
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="text-sub">Most correct picks in a row</span>
+              <span class="font-bold text-amber-300">${s.bestRun ?? "—"} <span class="text-[10px] text-sub font-semibold">(${s.bestRunSpan || ""})</span></span>
+            </div>
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="text-sub">Most correct picks</span>
+              <span class="font-bold text-main">${adjPeak}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
 
     function renderBadges(playerStats, loneWolfPicks) {
       const container = document.getElementById("badges-container");
