@@ -1,0 +1,2476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎄 NFL Pick'em Tracker - Santa's Workshop Edition (Week 15) 🎁</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Georgia', 'Times New Roman', 'serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+    body {
+      font-family: 'Inter', sans-serif;
+      transition: background-color 0.3s, color 0.3s;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(153, 27, 27, 0.38) 0%, transparent 42%),
+        radial-gradient(circle at 88% 12%, rgba(20, 83, 45, 0.48) 0%, transparent 44%),
+        radial-gradient(circle at 50% 85%, rgba(127, 29, 29, 0.25) 0%, transparent 50%),
+        linear-gradient(160deg, #071910 0%, #0d261a 45%, #1d090c 100%);
+      color: #f8f4ec;
+      min-height: 100vh;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    /* ============================================
+       4. SOFT NORTHERN LIGHTS (AURORA) BACKGROUND
+       ============================================ */
+    .aurora-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .aurora-band {
+      position: absolute;
+      width: 140%;
+      height: 55%;
+      left: -20%;
+      top: -15%;
+      background: radial-gradient(ellipse at 50% 50%,
+        rgba(34, 197, 94, 0.14) 0%,
+        rgba(16, 185, 129, 0.08) 32%,
+        rgba(220, 38, 38, 0.07) 58%,
+        transparent 75%);
+      filter: blur(55px);
+      transform-origin: center center;
+      animation: aurora-drift 18s ease-in-out infinite alternate;
+      will-change: transform, opacity;
+    }
+
+    .aurora-band-2 {
+      top: 10%;
+      left: -10%;
+      height: 45%;
+      background: radial-gradient(ellipse at 40% 50%,
+        rgba(251, 191, 36, 0.09) 0%,
+        rgba(22, 163, 74, 0.12) 40%,
+        rgba(153, 27, 27, 0.09) 65%,
+        transparent 80%);
+      filter: blur(65px);
+      animation: aurora-drift-2 24s ease-in-out infinite alternate;
+    }
+
+    @keyframes aurora-drift {
+      0% { transform: translate(-4%, -2%) rotate(-3deg) scale(1); opacity: 0.7; }
+      50% { transform: translate(3%, 4%) rotate(2deg) scale(1.08); opacity: 0.95; }
+      100% { transform: translate(-2%, 2%) rotate(-1deg) scale(1.03); opacity: 0.75; }
+    }
+
+    @keyframes aurora-drift-2 {
+      0% { transform: translate(4%, 0%) rotate(2deg) scale(1.05); opacity: 0.55; }
+      100% { transform: translate(-5%, -4%) rotate(-2.5deg) scale(0.98); opacity: 0.85; }
+    }
+
+    /* ============================================
+       2. FLOATING ORNAMENTS / PRESENTS / STARS
+       ============================================ */
+    .floating-bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .float-item {
+      position: absolute;
+      opacity: 0.16;
+      filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.25));
+      animation: float-bob linear infinite;
+      will-change: transform;
+      user-select: none;
+    }
+
+    @keyframes float-bob {
+      0% { transform: translateY(0px) rotate(0deg); }
+      25% { transform: translateY(-16px) rotate(6deg); }
+      50% { transform: translateY(-6px) rotate(-4deg); }
+      75% { transform: translateY(-20px) rotate(5deg); }
+      100% { transform: translateY(0px) rotate(0deg); }
+    }
+
+    /* ============================================
+       10. FALLING SNOW & RARE FALLING GIFT BOXES
+       ============================================ */
+    .snow-canvas-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -12px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.2) 100%);
+      animation: snow-fall linear forwards;
+      will-change: transform, opacity;
+    }
+
+    @keyframes snow-fall {
+      0% {
+        transform: translate3d(0, 0, 0);
+        opacity: 0;
+      }
+      10% { opacity: 0.8; }
+      90% { opacity: 0.7; }
+      100% {
+        transform: translate3d(var(--drift, 30px), 105vh, 0);
+        opacity: 0;
+      }
+    }
+
+    .falling-gift {
+      position: fixed;
+      top: -36px;
+      z-index: 45;
+      pointer-events: none;
+      font-size: 20px;
+      filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.55));
+      animation: gift-fall linear forwards;
+      will-change: transform, opacity;
+      user-select: none;
+    }
+
+    @keyframes gift-fall {
+      0% {
+        transform: translate3d(0, 0, 0) rotate(0deg);
+        opacity: 0;
+      }
+      8% { opacity: 0.95; }
+      90% { opacity: 0.9; }
+      100% {
+        transform: translate3d(var(--gift-drift, -40px), 108vh, 0) rotate(var(--gift-rot, 360deg));
+        opacity: 0;
+      }
+    }
+
+    /* ============================================
+       6. OCCASIONAL SLEIGH + REINDEER FLY-BY
+       ============================================ */
+    .sleigh-flyby {
+      position: fixed;
+      top: 14px;
+      left: -280px;
+      z-index: 60;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 22px;
+      filter: drop-shadow(0 4px 14px rgba(251, 191, 36, 0.55));
+      white-space: nowrap;
+      will-change: transform, opacity;
+    }
+
+    .sleigh-flyby.active {
+      animation: sleigh-cross 7.5s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+    }
+
+    .sleigh-trail {
+      display: inline-block;
+      width: 44px;
+      height: 3px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.75), rgba(255, 255, 255, 0.9));
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.7);
+      margin-right: 4px;
+    }
+
+    @keyframes sleigh-cross {
+      0% {
+        transform: translate3d(0, 12px, 0) scale(0.92);
+        opacity: 0;
+      }
+      8% { opacity: 0.95; }
+      30% { transform: translate3d(38vw, -6px, 0) scale(1); }
+      60% { transform: translate3d(72vw, 10px, 0) scale(0.98); }
+      92% { opacity: 0.95; }
+      100% {
+        transform: translate3d(calc(100vw + 360px), -4px, 0) scale(0.92);
+        opacity: 0;
+      }
+    }
+
+    /* ============================================
+       1. TWINKLING CHRISTMAS LIGHTS ALONG HEADER
+       ============================================ */
+    .xmas-lights-strip {
+      position: relative;
+      width: 100%;
+      height: 18px;
+      overflow: hidden;
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      padding: 0 6px;
+      pointer-events: none;
+      border-top: 1px solid rgba(217, 179, 108, 0.22);
+      background: linear-gradient(180deg, rgba(7, 25, 16, 0.65) 0%, transparent 100%);
+    }
+
+    .xmas-lights-strip::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      border-bottom: 1.5px solid rgba(30, 58, 42, 0.9);
+      border-radius: 50%;
+    }
+
+    .light-bulb {
+      position: relative;
+      width: 8px;
+      height: 11px;
+      border-radius: 50% 50% 55% 55%;
+      margin-top: 3px;
+      flex-shrink: 0;
+      animation: twinkle-bulb 1.8s ease-in-out infinite alternate;
+      will-change: opacity, box-shadow;
+    }
+
+    .light-bulb::before {
+      content: "";
+      position: absolute;
+      top: -3px;
+      left: 2px;
+      width: 4px;
+      height: 3px;
+      background: #1f2937;
+      border-radius: 1px;
+    }
+
+    .light-red {
+      background: #ff4d4d;
+      box-shadow: 0 0 8px 2px rgba(239, 68, 68, 0.75);
+      animation-duration: 1.7s;
+    }
+    .light-green {
+      background: #4ade80;
+      box-shadow: 0 0 8px 2px rgba(74, 222, 128, 0.75);
+      animation-duration: 2.1s;
+    }
+    .light-gold {
+      background: #fde047;
+      box-shadow: 0 0 9px 2px rgba(251, 191, 36, 0.85);
+      animation-duration: 1.45s;
+    }
+    .light-cream {
+      background: #fffbeb;
+      box-shadow: 0 0 8px 2px rgba(254, 243, 199, 0.7);
+      animation-duration: 2.35s;
+    }
+
+    @keyframes twinkle-bulb {
+      0% { opacity: 0.38; filter: brightness(0.75); transform: scale(0.92); }
+      100% { opacity: 1; filter: brightness(1.25); transform: scale(1.06); }
+    }
+
+    /* ============================================
+       7. GENTLE SNOW ACCUMULATION ON HEADER & CARDS
+       ============================================ */
+    .snow-cap {
+      position: relative;
+    }
+
+    .snow-cap::before {
+      content: "";
+      position: absolute;
+      top: -1px;
+      left: 12px;
+      right: 12px;
+      height: 6px;
+      border-radius: 999px;
+      background:
+        radial-gradient(ellipse at 12% 40%, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.5) 60%, transparent 100%),
+        radial-gradient(ellipse at 34% 30%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.45) 55%, transparent 100%),
+        radial-gradient(ellipse at 60% 45%, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.4) 60%, transparent 100%),
+        radial-gradient(ellipse at 85% 35%, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.45) 60%, transparent 100%),
+        linear-gradient(180deg, rgba(248, 250, 252, 0.72) 0%, rgba(226, 232, 240, 0.12) 100%);
+      pointer-events: none;
+      z-index: 25;
+      filter: blur(0.4px);
+    }
+
+    .header-snow-edge {
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.5) 12%,
+        rgba(255, 255, 255, 0.8) 28%,
+        rgba(255, 255, 255, 0.3) 45%,
+        rgba(255, 255, 255, 0.78) 65%,
+        rgba(255, 255, 255, 0.45) 84%,
+        transparent 100%);
+      pointer-events: none;
+      opacity: 0.65;
+      filter: blur(0.5px);
+    }
+
+    /* ============================================
+       5. ANIMATED CHRISTMAS CHEER METER
+       ============================================ */
+    .cheer-meter-wrap {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(7, 25, 16, 0.85);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      overflow: hidden;
+      margin-top: 4px;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6);
+    }
+
+    .cheer-meter-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #dc2626 0%, #f59e0b 45%, #22c55e 100%);
+      background-size: 200% 100%;
+      transition: width 1s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: cheer-shimmer 3s linear infinite, cheer-glow 2.2s ease-in-out infinite alternate;
+    }
+
+    @keyframes cheer-shimmer {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+
+    @keyframes cheer-glow {
+      0% { box-shadow: 0 0 6px rgba(251, 191, 36, 0.45); }
+      100% { box-shadow: 0 0 14px rgba(74, 222, 128, 0.85); }
+    }
+
+    /* ============================================
+       3. SPARKLE / GLITTER ON #1 PLAYER & LEADING PICKS
+       8. SOFT PULSING GLOW ON OVERALL LEADER
+       ============================================ */
+    .leader-glow-row {
+      position: relative;
+      background: linear-gradient(90deg, rgba(20, 83, 45, 0.38) 0%, rgba(251, 191, 36, 0.14) 50%, rgba(20, 83, 45, 0.25) 100%) !important;
+      animation: leader-pulse 2.8s ease-in-out infinite alternate;
+    }
+
+    @keyframes leader-pulse {
+      0% { box-shadow: inset 0 0 10px rgba(251, 191, 36, 0.18), 0 0 0 0 rgba(251, 191, 36, 0); }
+      100% { box-shadow: inset 0 0 22px rgba(251, 191, 36, 0.38), 0 0 14px rgba(74, 222, 128, 0.22); }
+    }
+
+    .leader-glow-card {
+      position: relative;
+      overflow: hidden;
+      border-color: rgba(251, 191, 36, 0.65) !important;
+      animation: leader-card-pulse 2.8s ease-in-out infinite alternate;
+    }
+
+    @keyframes leader-card-pulse {
+      0% { box-shadow: 0 0 12px rgba(34, 197, 94, 0.25), 0 0 0 1px rgba(251, 191, 36, 0.25) inset; }
+      100% { box-shadow: 0 0 24px rgba(251, 191, 36, 0.42), 0 0 0 1px rgba(251, 191, 36, 0.55) inset; }
+    }
+
+    .sparkle-shimmer {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sparkle-shimmer::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.34) 50%, transparent 100%);
+      transform: skewX(-20deg);
+      animation: shimmer-sweep 3.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes shimmer-sweep {
+      0%, 55% { left: -120%; }
+      100% { left: 160%; }
+    }
+
+    .sparkle-dot {
+      display: inline-block;
+      font-size: 9px;
+      color: #fde047;
+      margin-left: 3px;
+      animation: sparkle-twinkle 1.6s ease-in-out infinite;
+      text-shadow: 0 0 6px rgba(253, 224, 71, 0.9);
+    }
+
+    @keyframes sparkle-twinkle {
+      0%, 100% { opacity: 0.35; transform: scale(0.8) rotate(0deg); }
+      50% { opacity: 1; transform: scale(1.25) rotate(18deg); }
+    }
+
+    /* ============================================
+       9. SMOOTH POP / SCALE ANIMATION ON SCORE UPDATES
+       ============================================ */
+    .score-pop {
+      animation: score-pop-anim 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes score-pop-anim {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.18); color: #fde047; text-shadow: 0 0 12px rgba(253, 224, 71, 0.8); }
+      100% { transform: scale(1); }
+    }
+
+    /* Existing Core Theme Styles */
+    .xmas-title {
+      font-weight: 900;
+      letter-spacing: -0.01em;
+    }
+
+    .xmas-wordmark {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic;
+      font-weight: 900;
+      color: #fca5a5;
+      text-shadow: 0 0 18px rgba(220, 38, 38, 0.45);
+    }
+
+    .xmas-tag {
+      background-color: rgba(127, 29, 29, 0.55);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+    }
+
+    .btn-evergreen {
+      background: linear-gradient(135deg, #14532d 0%, #166534 100%);
+      color: #fdfbf7;
+      border: 1px solid #22c55e55;
+    }
+
+    .btn-evergreen:hover {
+      background: linear-gradient(135deg, #166534 0%, #15803d 100%);
+    }
+
+    .btn-crimson {
+      background: linear-gradient(135deg, #7f1d1d 0%, #991b1b 100%);
+      color: #fdfbf7;
+      border: 1px solid #f8717155;
+    }
+
+    .btn-crimson:hover {
+      background: linear-gradient(135deg, #991b1b 0%, #b91c1c 100%);
+    }
+
+    .bg-card {
+      background: linear-gradient(180deg, rgba(14, 38, 26, 0.90) 0%, rgba(28, 12, 15, 0.92) 100%);
+      border-color: rgba(217, 179, 108, 0.25);
+      color: #f8f4ec;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 16px 34px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+    }
+
+    .bg-header {
+      background: linear-gradient(90deg, rgba(10, 31, 21, 0.96) 0%, rgba(36, 11, 14, 0.96) 100%);
+      border-color: rgba(217, 179, 108, 0.28);
+      backdrop-filter: blur(14px);
+      color: #f8f4ec;
+    }
+
+    .table-head {
+      background: linear-gradient(90deg, #14532d 0%, #166534 42%, #7f1d1d 76%, #991b1b 100%);
+      color: #fdfbf7;
+      border-color: rgba(251, 191, 36, 0.35);
+    }
+
+    .text-sub { color: #cbd5c8; }
+    .text-main { color: #fdfbf7; }
+    .divide-custom { border-color: rgba(217, 179, 108, 0.18); }
+
+    .sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 10;
+      background-color: #102a1d !important;
+      border-right: 2px solid rgba(217, 179, 108, 0.28);
+    }
+
+    .sticky-col-head {
+      position: sticky;
+      left: 0;
+      z-index: 20;
+      background-color: #14532d !important;
+      border-right: 2px solid rgba(251, 191, 36, 0.35);
+    }
+
+    .pick-leading {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #166534 0%, #15803d 100%) !important;
+      color: #ffffff !important;
+      border: 1px solid #4ade80 !important;
+      font-weight: 800 !important;
+      border-radius: 0.45rem;
+      box-shadow: 0 2px 10px rgba(22, 163, 74, 0.42);
+    }
+
+    .pick-leading::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -130%;
+      width: 55%;
+      height: 100%;
+      background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+      transform: skewX(-22deg);
+      animation: shimmer-sweep 4.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .pick-losing {
+      background-color: rgba(127, 29, 29, 0.52) !important;
+      color: #fecaca !important;
+      border: 1px solid rgba(248, 113, 113, 0.5) !important;
+      text-decoration: line-through;
+      font-weight: 600 !important;
+      opacity: 0.85;
+      border-radius: 0.45rem;
+    }
+
+    .pick-tied-evergreen {
+      background-color: rgba(20, 83, 45, 0.55) !important;
+      color: #bbf7d0 !important;
+      border: 1px solid rgba(74, 222, 128, 0.4) !important;
+      font-weight: 700 !important;
+      border-radius: 0.45rem;
+    }
+
+    .pick-tied-crimson {
+      background-color: rgba(127, 29, 29, 0.55) !important;
+      color: #fecaca !important;
+      border: 1px solid rgba(251, 113, 133, 0.45) !important;
+      font-weight: 700 !important;
+      border-radius: 0.45rem;
+    }
+
+    .pick-neutral {
+      color: #f3ede1;
+      background-color: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(217, 179, 108, 0.25);
+      border-radius: 0.45rem;
+    }
+
+    .solo-star {
+      color: #fbbf24;
+      font-size: 11px;
+      line-height: 1;
+      text-shadow: 0 0 6px rgba(251, 191, 36, 0.6);
+    }
+
+    .live-pulse {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #4ade80;
+      animation: pulse-ring 1.5s infinite;
+    }
+
+    @keyframes pulse-ring {
+      0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7); }
+      70% { box-shadow: 0 0 0 8px rgba(74, 222, 128, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
+    }
+
+    .race-lane {
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .race-bar-fill {
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .table-responsive-container {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    ::-webkit-scrollbar { height: 6px; width: 6px; }
+    ::-webkit-scrollbar-track { background: #0c2217; }
+    ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #166534, #991b1b); border-radius: 3px; }
+
+    /* Respect reduced motion preferences */
+    @media (prefers-reduced-motion: reduce) {
+      .aurora-band, .float-item, .snowflake, .falling-gift, .sleigh-flyby,
+      .light-bulb, .sparkle-shimmer::after, .pick-leading::after,
+      .leader-glow-row, .leader-glow-card, .cheer-meter-fill {
+        animation: none !important;
+      }
+    }
+  </style>
+
+  <!-- PWA Meta Tags (iOS & Android) -->
+  <meta name="application-name" content="Santa's Pick'em">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Santa's Pick'em">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0d261a">
+  <link id="pwa-manifest-link" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22NFL%20Pick%27em%20%E2%80%93%20Christmas%20Edition%22%2C%22short_name%22%3A%22Santa%27s%20Pick%27em%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23071910%22%2C%22theme_color%22%3A%22%230d261a%22%7D">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230d261a'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-size='72'%3E%F0%9F%8E%84%3C/text%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230d261a'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-size='72'%3E%F0%9F%8E%84%3C/text%3E%3C/svg%3E">
+
+</head>
+<body class="min-h-screen pb-12">
+
+  <!-- 4. Aurora Background -->
+  <div class="aurora-bg" aria-hidden="true">
+    <div class="aurora-band"></div>
+    <div class="aurora-band aurora-band-2"></div>
+  </div>
+
+  <!-- 2. Floating Ornaments / Presents / Stars -->
+  <div class="floating-bg-layer" id="floating-bg-layer" aria-hidden="true"></div>
+
+  <!-- 10. Falling Snow & Rare Falling Gifts -->
+  <div class="snow-canvas-layer" id="snow-layer" aria-hidden="true"></div>
+
+  <!-- 6. Sleigh + Reindeer Fly-by -->
+  <div id="sleigh-flyby" class="sleigh-flyby" aria-hidden="true">
+    <span class="sleigh-trail"></span>
+    <span>🛷</span><span>🦌</span><span>🦌</span>
+  </div>
+
+  <!-- Header -->
+  <header class="bg-header border-b sticky top-0 z-50 shadow-lg transition-colors relative">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap justify-between items-center gap-4">
+      <div class="flex items-center space-x-3">
+        <div class="p-2.5 rounded-xl shadow-md border border-amber-300/40 flex items-center justify-center bg-[#14532d] text-2xl shrink-0">
+          🎄
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg sm:text-2xl font-black tracking-tight text-main flex items-center gap-2 xmas-title">
+              NFL Pick'em Tracker <span class="xmas-wordmark text-base sm:text-xl uppercase px-1">Christmas Edition</span> 🎁
+            </h1>
+            <span class="text-[10px] sm:text-xs font-black btn-crimson px-2.5 py-0.5 rounded-full shadow-sm uppercase tracking-wider flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-300 animate-ping"></span> 🎄 WEEK 15 • SANTA'S SLEIGH SLATE (1X) 🎁
+            </span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-sub font-medium">
+            🎄 Deep Pine & Velvet Crimson • Naughty or Nice Picks • Standard 1X Gift-Wrapped Scoring 🎁
+          </p>
+        </div>
+      </div>
+
+      <!-- Top Right HUD -->
+      <div class="flex items-center flex-wrap gap-2.5 sm:gap-3">
+        <div class="hidden md:flex flex-col items-end bg-[#0a2216]/90 border border-amber-300/25 rounded-xl px-3 py-1.5 min-w-[205px]">
+          <div class="flex items-center gap-1.5">
+            <span class="xmas-tag text-[9px] font-black uppercase px-1.5 py-0.5 rounded tracking-wider">🎁 SLEIGH • WK 15</span>
+            <span id="wanted-stars" class="text-xs tracking-widest" title="Christmas Cheer Meter">🎄🎄🎄🎄🎄</span>
+          </div>
+          <!-- 5. Animated Christmas Cheer Meter -->
+          <div class="cheer-meter-wrap" title="Christmas Cheer Progress">
+            <div id="cheer-meter-bar" class="cheer-meter-fill" style="width: 15%;"></div>
+          </div>
+          <div class="text-[10px] text-sub font-semibold mt-1">
+            WORKSHOP: <span class="text-amber-300 font-bold">NORTH POLE HQ</span> • <span id="last-updated" class="text-main font-bold">Checking Chimney...</span>
+          </div>
+        </div>
+
+        <button id="pwa-install-btn" onclick="installPWA()" class="hidden ripple-host items-center space-x-1.5 btn-crimson font-extrabold px-3.5 py-2.5 rounded-xl text-xs sm:text-sm transition-all active:scale-95 shadow-md min-h-[40px] touch-manipulation cursor-pointer">
+          <i class="fa-solid fa-download text-xs"></i>
+          <span>Install App</span>
+        </button>
+
+        <button id="refresh-btn" onclick="fetchNFLScores()" class="flex items-center space-x-2 btn-evergreen font-extrabold px-4 py-2.5 rounded-xl text-sm transition-all active:scale-95 shadow-md min-h-[40px] touch-manipulation cursor-pointer">
+          <i id="refresh-icon" class="fa-solid fa-arrows-rotate text-xs"></i>
+          <span class="hidden xs:inline">🎁 Sync Scores</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 1. Twinkling Christmas Lights Strip -->
+    <div id="xmas-lights-strip" class="xmas-lights-strip" aria-hidden="true"></div>
+    <div class="header-snow-edge" aria-hidden="true"></div>
+  </header>
+
+  <!-- Christmas Banner -->
+  <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 mt-6">
+    <div class="relative snow-cap rounded-2xl overflow-hidden shadow-xl bg-gradient-to-r from-[#0e3420] via-[#1b2b1d] to-[#4c1015] border border-amber-300/30 p-5 sm:p-8 text-main">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 relative z-10">
+        <div class="max-w-3xl">
+          <div class="inline-flex items-center gap-2 bg-[#14532d]/80 text-emerald-100 border border-emerald-400/40 text-xs font-extrabold px-3 py-1 rounded-full mb-3 uppercase tracking-wider">
+            🎄 Santa's Workshop Dispatch • Week 15 (1X Points) 🎁
+          </div>
+          <h2 class="text-xl sm:text-4xl font-black tracking-tight text-main mb-2 xmas-title flex items-center gap-3 flex-wrap">
+            <span>🎄 Week 15 Holiday Slate 🎁</span>
+            <span id="banner-stars" class="text-lg sm:text-2xl tracking-widest">🎄🎄🎄🎄🎄</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-sub leading-relaxed mb-4">
+            Deck the halls and lock your picks under the tree! 12 gift-wrapped matchups in Week 15 with standard <strong>1X scoring</strong>. Standings roll forward from Week 14—every winning pick puts <strong>+1 present under the tree 🎁</strong>, and lone wolf upsets earn a golden <strong>★ Solo Reindeer</strong> badge. Stay off the naughty list!
+          </p>
+          <div class="flex flex-wrap gap-2 sm:gap-3">
+            <span class="bg-[#14532d]/85 border border-emerald-400/40 text-[11px] sm:text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1.5 text-emerald-100">
+              🎄 Evergreen & Crimson Theme
+            </span>
+            <span class="btn-crimson text-[11px] sm:text-xs font-extrabold px-3 py-1.5 rounded-lg flex items-center gap-1.5">
+              🎁 Standard 1X Scoring
+            </span>
+            <span class="bg-[#7f1d1d]/65 border border-amber-300/35 text-[11px] sm:text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1.5 text-amber-100">
+              🎅 Naughty or Nice Standings
+            </span>
+          </div>
+        </div>
+
+        <!-- Compact Slate Status Summary Card -->
+        <div class="bg-[#0b1f15]/90 border border-amber-300/30 rounded-2xl p-4 w-full lg:w-80 shrink-0 flex flex-col justify-between gap-2.5 shadow-lg">
+          <div class="flex items-center justify-between text-[10px] font-black uppercase tracking-wider text-emerald-300">
+            <span class="flex items-center gap-1.5">
+              <span id="status-live-dot" class="w-2 h-2 rounded-full bg-red-400 inline-block"></span>
+              🎁 NORTH POLE RADAR
+            </span>
+            <span id="slate-mode-badge" class="text-amber-300">PRE-GAME</span>
+          </div>
+          <div id="hud-ticker" class="text-xs font-extrabold text-main">
+            🎄 SLATE: 0 Live • 0 Final • 12 Under the Tree
+          </div>
+          <div id="hud-subticker" class="text-[11px] text-sub leading-snug">
+            Next kickoff: Sun 1:00 PM • Reindeer polling every 30s 🎁
+          </div>
+          <!-- Mobile-visible Christmas Cheer Meter -->
+          <div class="md:hidden pt-1">
+            <div class="flex justify-between text-[9px] font-bold text-amber-200 uppercase tracking-wider mb-0.5">
+              <span>Christmas Cheer</span>
+              <span id="cheer-pct-mobile">15%</span>
+            </div>
+            <div class="cheer-meter-wrap">
+              <div id="cheer-meter-bar-mobile" class="cheer-meter-fill" style="width: 15%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 mt-6 space-y-8">
+
+    <!-- Leaderboard Section -->
+    <section class="bg-card snow-cap rounded-2xl border p-4 sm:p-6 transition-colors relative overflow-hidden">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-5 border-b pb-4 divide-custom relative z-10">
+        <div>
+          <h2 id="leaderboard-title" class="text-base sm:text-xl font-bold text-main flex items-center gap-2 xmas-title">
+            🎄 Elves Standings (Through Week 14 + Week 15) 🎁
+          </h2>
+          <p id="leaderboard-subtitle" class="text-xs text-sub mt-0.5">Rank pinned left • Holiday nickname & name • Wk 15 presents, Total & Prior wins</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- View Toggle -->
+          <div class="flex flex-wrap rounded-xl bg-[#0a2116] p-1 border border-amber-300/25 gap-1 w-full sm:w-auto">
+            <button type="button" id="btn-view-current" onclick="setLeaderboardView('current')" class="px-3 py-1.5 text-xs font-extrabold rounded-lg transition-all btn-evergreen shadow-sm cursor-pointer">
+              🎄 Nice List
+            </button>
+            <button type="button" id="btn-view-trend" onclick="setLeaderboardView('trend')" class="px-3 py-1.5 text-xs font-extrabold rounded-lg transition-all text-sub hover:text-main cursor-pointer">
+              🎁 Sleigh Race
+            </button>
+            <button type="button" id="btn-view-scout" onclick="setLeaderboardView('scout')" class="px-3 py-1.5 text-xs font-extrabold rounded-lg transition-all text-sub hover:text-main cursor-pointer">
+              🦌 Scout Report
+            </button>
+            <button type="button" id="btn-view-gamecast" onclick="setLeaderboardView('gamecast')" class="px-3 py-1.5 text-xs font-extrabold rounded-lg transition-all text-sub hover:text-main cursor-pointer">
+              📺 Gamecast
+            </button>
+          </div>
+
+          <div class="flex items-center space-x-2 text-[11px] sm:text-xs font-semibold text-sub bg-[#0a2116] px-3 py-1.5 rounded-lg border border-amber-300/25">
+            <div class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span> Nice (+1 🎁)</div>
+            <div class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-red-400 inline-block"></span> Coal</div>
+            <div class="flex items-center gap-1"><span class="text-amber-300 font-black">★</span> Solo Reindeer</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Primary View: Current Standings -->
+      <div id="leaderboard-current-wrap" class="table-responsive-container relative z-10">
+        <table class="w-full text-left border-collapse min-w-[500px] sm:min-w-[680px]">
+          <thead>
+            <tr class="table-head text-xs uppercase tracking-wider font-bold border-b">
+              <th class="py-3 px-2.5 sm:px-4 text-center w-16 sm:w-24 sticky-col-head">Rank</th>
+              <th class="py-3 px-2.5 sm:px-5 font-bold text-white">🎄 Elf / Player</th>
+              <th class="py-3 px-2 sm:px-4 text-center w-16 sm:w-28 font-extrabold text-emerald-100">Wk 15 🎁</th>
+              <th class="py-3 px-2 sm:px-4 text-center w-16 sm:w-28 font-extrabold text-amber-200">Total</th>
+              <th class="py-3 px-2 sm:px-4 text-center w-20 sm:w-28 text-white/90">Prior</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboard-body" class="divide-y divide-custom text-sm font-medium">
+            <!-- Dynamically Populated -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Secondary View: Mobile-Friendly Racing Bar Standings (W1 -> Live W15) -->
+      <div id="leaderboard-trend-wrap" class="relative z-10 hidden space-y-3.5">
+        <div class="bg-[#0a2116] border border-amber-300/25 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <button type="button" id="race-play-btn" onclick="toggleRacePlayback()" class="px-3 py-1.5 rounded-lg btn-evergreen text-xs font-black flex items-center gap-1.5 cursor-pointer shadow-sm shrink-0">
+              <i id="race-play-icon" class="fa-solid fa-play"></i>
+              <span id="race-play-label">Play</span>
+            </button>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-main flex items-center gap-2 flex-wrap">
+                <span id="race-week-badge" class="px-2 py-0.5 rounded bg-[#7f1d1d] border border-amber-300/40 text-amber-100">🎁 W15 (LIVE)</span>
+                <span id="race-live-note" class="text-sub font-semibold text-[11px]">Synced with live Week 15 scores</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2.5 w-full sm:w-64">
+            <span class="text-[10px] font-bold text-sub">W1</span>
+            <input id="race-week-slider" type="range" min="0" max="14" value="14" oninput="handleRaceSlider(this.value)" class="w-full accent-emerald-500 cursor-pointer">
+            <span class="text-[10px] font-bold text-emerald-300 whitespace-nowrap">W15</span>
+          </div>
+        </div>
+
+        <div class="bg-[#0b1f15]/90 border border-amber-300/25 rounded-2xl p-3 sm:p-4">
+          <div class="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider text-sub pb-2 mb-1 border-b divide-custom px-1">
+            <div class="flex items-center gap-2">
+              <span class="w-7 text-center">Pos</span>
+              <span>🎄 Elf / Sleigh Bar</span>
+            </div>
+            <div class="flex items-center gap-2 sm:gap-3">
+              <span class="w-12 sm:w-14 text-right text-red-300">Gap</span>
+              <span class="w-9 text-right text-emerald-300">Wins</span>
+            </div>
+          </div>
+          <div id="race-bars-list" class="relative">
+            <!-- Dynamically Populated Racing Bars -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Fourth View: Gamecast -->
+      <div id="leaderboard-gamecast-wrap" class="relative z-10 hidden space-y-4">
+        <div class="bg-[#0a2116] border border-amber-300/30 rounded-xl p-3 sm:p-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs text-sub">
+            <span class="font-extrabold text-amber-300">📺 Week 15 Gamecast:</span>
+            Live/final ESPN scores, win probabilities & family pick splits
+          </div>
+          <span id="gamecast-count-badge" class="xmas-tag text-[10px] font-black uppercase px-2 py-0.5 rounded">12 GAMES</span>
+        </div>
+        <div id="gamecast-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
+      </div>
+
+      <!-- Third View: Scout Report (#2 Homer/Kryptonite + #3 Solo Reindeer/Sheep Index) -->
+      <div id="leaderboard-scout-wrap" class="relative z-10 hidden space-y-6">
+        <div class="bg-[#0a2116] border border-amber-300/30 rounded-xl p-3 sm:p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="text-xs text-sub leading-relaxed">
+            <span class="font-extrabold text-amber-300">🎁 Sheet Sync:</span>
+            <span id="scout-data-status">Loaded historical Google Sheets scout metrics (W1–W15)</span>
+          </div>
+          <span class="xmas-tag text-[10px] font-black uppercase px-2 py-0.5 rounded self-start sm:self-auto shrink-0">🎄 W1–W15 SYNCED</span>
+        </div>
+
+        
+        <!-- Clutch Performers inside Scout Report -->
+        <div class="bg-[#0b1f15]/95 border border-amber-300/30 rounded-2xl p-3.5 sm:p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-xs sm:text-sm font-black uppercase tracking-wider text-amber-300 flex items-center gap-2">
+              🎯 Clutch Performers (Close Games ≤ 7 pts)
+            </h3>
+            <span id="scout-clutch-badge" class="text-[10px] font-bold text-emerald-200 bg-[#14532d]/70 border border-emerald-400/35 px-2.5 py-0.5 rounded-full">
+              CSV W1–W15 + Live W15
+            </span>
+          </div>
+          <div id="scout-clutch-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="bg-[#14532d]/30 border border-emerald-400/30 rounded-xl px-3.5 py-2.5 text-[11px] sm:text-xs text-emerald-100 leading-relaxed">
+            <span class="font-black text-amber-300">🐑 What is Sheep Index?</span> The % of games where an elf picked the majority/consensus team. Higher = follows the herd; lower = contrarian / lone-wolf picks.
+          </div>
+          <div class="bg-[#340d12]/40 border border-red-400/30 rounded-xl px-3.5 py-2.5 text-[11px] sm:text-xs text-amber-100 leading-relaxed flex flex-col justify-center">
+            <div><span class="font-black text-emerald-300">🎯 Crowd Accuracy (W1–W15):</span> <span class="font-extrabold">126 / 175 (72%)</span> on decided games.</div>
+            <div class="text-[10px] text-sub mt-0.5">Longest heater: <span class="text-amber-300 font-bold">Dad (21 straight)</span></div>
+          </div>
+        </div>
+
+        <!-- Form & Streaks Grid -->
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <h3 class="text-xs sm:text-sm font-black uppercase tracking-wider text-amber-300 flex items-center gap-2">
+              🔥 Season Form, Best Runs & Streaks
+            </h3>
+            <span class="text-[10px] font-bold text-emerald-200 bg-[#14532d]/60 border border-emerald-400/30 px-2 py-0.5 rounded-full">
+              Double Weeks 6 & 11 normalized (÷2)
+            </span>
+          </div>
+          <div id="scout-streaks-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+        </div>
+
+        <!-- #3 Contrarian / Solo Reindeer & Sheep Index -->
+        <div class="rounded-xl border border-amber-300/20 overflow-hidden">
+          <h3 class="text-xs sm:text-sm font-black uppercase tracking-wider text-emerald-300 px-2.5 sm:px-3 pt-2.5 pb-1.5 flex items-center gap-2">
+            ⭐ Solo Reindeer & Sheep Index
+          </h3>
+          <table class="w-full text-left border-collapse table-fixed">
+            <thead>
+              <tr class="table-head text-[10px] sm:text-xs uppercase tracking-wider font-bold border-b">
+                <th class="py-2 px-2 sm:px-3 w-[48%]">Elf</th>
+                <th class="py-2 px-1.5 sm:px-3 w-[26%] text-center">Solo (W–L)</th>
+                <th class="py-2 px-1.5 sm:px-3 w-[26%] text-center">Sheep %</th>
+              </tr>
+            </thead>
+            <tbody id="scout-contrarian-body" class="divide-y divide-custom text-[11px] sm:text-sm font-medium"></tbody>
+          </table>
+        </div>
+
+        <!-- #2 Team Homer & Kryptonite -->
+        <div>
+          <h3 class="text-sm font-black uppercase tracking-wider text-red-300 mb-2.5 flex items-center gap-2">
+            🎄 Team Homer & Kryptonite Badges
+          </h3>
+          <div id="scout-teams-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Highlights Section -->
+    <section class="bg-card snow-cap rounded-2xl border p-4 sm:p-6 transition-colors">
+      <div class="flex items-center justify-between border-b pb-3 mb-4 divide-custom">
+        <h3 class="text-sm sm:text-base font-bold text-main flex items-center gap-2 xmas-title">
+          🎁 Workshop Dispatch & Holiday Highlights 🎄
+        </h3>
+        <span id="dispatch-live-label" class="text-[11px] sm:text-xs text-sub italic">Auto-syncing every 30s</span>
+      </div>
+
+      <div id="badges-container" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Dynamically generated badges -->
+      </div>
+    </section>
+
+    <!-- Matchups and Picks Table -->
+    <section class="bg-card snow-cap rounded-2xl border overflow-hidden transition-colors">
+      <div class="p-4 sm:p-6 border-b divide-custom flex flex-wrap justify-between items-center gap-4">
+        <div>
+          <h2 class="text-base sm:text-xl font-bold text-main flex items-center gap-2 xmas-title">
+            🎄 Week 15 Matchups, Picks & Live Win % (1X Gifts) 🎁
+          </h2>
+          <p class="text-xs text-sub mt-0.5">Sorted earliest to latest kickoff • ★ marks Solo Reindeer picks • Pine = Nice/Winning, Red strikethrough = Coal/Trailing</p>
+        </div>
+
+        <!-- Filter Buttons -->
+        <div class="flex flex-wrap items-center gap-1.5 bg-[#0a2116] p-1.5 rounded-xl border border-amber-300/25" id="filter-buttons">
+          <button onclick="selectAllFilter()" class="px-2.5 py-1 text-xs font-bold rounded-lg transition-all btn-evergreen shadow-sm cursor-pointer">🎄 All</button>
+          <button onclick="clearAllFilter()" class="px-2.5 py-1 text-xs font-bold rounded-lg transition-all btn-crimson cursor-pointer">Reset</button>
+          <span class="text-amber-300/50 font-bold mx-1">|</span>
+        </div>
+      </div>
+
+      <div class="table-responsive-container">
+        <table class="w-full text-left border-collapse" id="matchups-table">
+          <thead>
+            <tr class="table-head text-xs uppercase tracking-wider font-bold border-b" id="table-head-row">
+              <th class="py-3.5 px-4 w-[200px] sm:w-[240px] sticky-col z-20">Matchup</th>
+              <th class="py-3.5 px-4 w-40 text-center">Score / Status / Win %</th>
+              <th class="py-3.5 px-2 w-28 text-center">Consensus</th>
+            </tr>
+          </thead>
+          <tbody id="matchups-body" class="divide-y divide-custom text-sm font-medium">
+            <!-- Dynamically Populated Rows -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* ============================================
+       FESTIVE VISUAL EFFECTS INITIALIZER
+       ============================================ */
+    (function initFestiveEffects() {
+      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // 1. Twinkling Christmas Lights along Header
+      const lightsStrip = document.getElementById('xmas-lights-strip');
+      if (lightsStrip) {
+        const bulbClasses = ['light-red', 'light-green', 'light-gold', 'light-cream'];
+        const count = window.innerWidth < 640 ? 18 : 34;
+        for (let i = 0; i < count; i++) {
+          const bulb = document.createElement('span');
+          bulb.className = `light-bulb ${bulbClasses[i % bulbClasses.length]}`;
+          bulb.style.animationDelay = `${(i * 0.19).toFixed(2)}s`;
+          lightsStrip.appendChild(bulb);
+        }
+      }
+
+      if (reducedMotion) return;
+
+      // 2. Soft floating ornaments / presents / stars in the background
+      const floatLayer = document.getElementById('floating-bg-layer');
+      if (floatLayer) {
+        const icons = ['⭐', '🎁', '🎄', '✨', '🔔', '❄️', '🎀'];
+        const floatCount = window.innerWidth < 640 ? 8 : 14;
+        for (let i = 0; i < floatCount; i++) {
+          const el = document.createElement('span');
+          el.className = 'float-item';
+          el.textContent = icons[i % icons.length];
+          el.style.left = `${(i * (100 / floatCount) + Math.random() * 6).toFixed(1)}%`;
+          el.style.top = `${(8 + Math.random() * 82).toFixed(1)}%`;
+          el.style.fontSize = `${14 + Math.floor(Math.random() * 14)}px`;
+          el.style.animationDuration = `${12 + Math.random() * 12}s`;
+          el.style.animationDelay = `-${(Math.random() * 10).toFixed(1)}s`;
+          floatLayer.appendChild(el);
+        }
+      }
+
+      // 10. Gentle Falling Snow + Occasional Falling Gift Boxes
+      const snowLayer = document.getElementById('snow-layer');
+      if (snowLayer) {
+        const maxFlakes = window.innerWidth < 640 ? 18 : 32;
+        function spawnFlake() {
+          if (snowLayer.childElementCount >= maxFlakes) return;
+          const flake = document.createElement('span');
+          flake.className = 'snowflake';
+          const size = (2.5 + Math.random() * 4.5).toFixed(1);
+          flake.style.width = `${size}px`;
+          flake.style.height = `${size}px`;
+          flake.style.left = `${(Math.random() * 100).toFixed(1)}%`;
+          flake.style.setProperty('--drift', `${(Math.random() * 80 - 40).toFixed(0)}px`);
+          const duration = 7 + Math.random() * 7;
+          flake.style.animationDuration = `${duration.toFixed(1)}s`;
+          snowLayer.appendChild(flake);
+          setTimeout(() => flake.remove(), duration * 1000 + 200);
+        }
+        // Initial sprinkle
+        for (let i = 0; i < Math.floor(maxFlakes / 2); i++) {
+          setTimeout(spawnFlake, i * 280);
+        }
+        setInterval(spawnFlake, 650);
+
+        // Occasional falling gift box (rarer than snow)
+        function spawnGift() {
+          const gift = document.createElement('span');
+          gift.className = 'falling-gift';
+          gift.textContent = Math.random() > 0.35 ? '🎁' : '🎀';
+          gift.style.left = `${(5 + Math.random() * 90).toFixed(1)}%`;
+          gift.style.setProperty('--gift-drift', `${(Math.random() * 100 - 50).toFixed(0)}px`);
+          gift.style.setProperty('--gift-rot', `${(Math.random() > 0.5 ? 1 : -1) * (180 + Math.floor(Math.random() * 240))}deg`);
+          const duration = 6.5 + Math.random() * 3.5;
+          gift.style.animationDuration = `${duration.toFixed(1)}s`;
+          document.body.appendChild(gift);
+          setTimeout(() => gift.remove(), duration * 1000 + 200);
+        }
+        setInterval(spawnGift, 14000);
+        setTimeout(spawnGift, 5500);
+      }
+
+      // 6. Occasional Sleigh + Reindeer Fly-by across the top
+      const sleigh = document.getElementById('sleigh-flyby');
+      if (sleigh) {
+        function triggerSleigh() {
+          sleigh.classList.remove('active');
+          void sleigh.offsetWidth; // reflow to restart animation
+          sleigh.classList.add('active');
+        }
+        setTimeout(triggerSleigh, 3500);
+        setInterval(triggerSleigh, 38000);
+      }
+    })();
+
+    const PLAYERS = ["Dad", "Mom", "Hunter", "Abby", "Adam", "Hayden", "V"];
+    const WEEK_MULTIPLIER = 1; // Standard 1X points for Week 15
+
+    // Track previous scores for smooth pop/scale animation on update
+    let prevScoreSnapshot = {
+      games: {},
+      playerTotals: {},
+      playerWk15: {}
+    };
+
+    // Updated Week 15 Christmas nicknames
+    const NICKNAMES = {
+      "Dad": "Santa Sacked",
+      "Mom": "Mrs Claus",
+      "Hunter": "Hdbizzzzzle",
+      "Abby": "Abble babble",
+      "Adam": "TheTrueCanadian",
+      "Hayden": "Haydondo on the pronto",
+      "V": "Hater Tater Elf"
+    };
+
+    // Computed from RESULTS as of WEEK 15 - Copy of Results.csv
+    const SHEET_SCOUT_DATA = {
+      "Dad": {
+        "soloRecord": "0-1",
+        "sheepPct": 95,
+        "homer": { "team": "Lions", "record": "10-1", "picks": 11 },
+        "kryptonite": { "team": "Chargers", "record": "0-4" }
+      },
+      "Mom": {
+        "soloRecord": "1-0",
+        "sheepPct": 96,
+        "homer": { "team": "Lions", "record": "10-1", "picks": 11 },
+        "kryptonite": { "team": "Chargers", "record": "0-4" }
+      },
+      "Hunter": {
+        "soloRecord": "5-17",
+        "sheepPct": 72,
+        "homer": { "team": "Bengals", "record": "7-2", "picks": 10 },
+        "kryptonite": { "team": "Titans", "record": "0-3" }
+      },
+      "Abby": {
+        "soloRecord": "1-3",
+        "sheepPct": 90,
+        "homer": { "team": "Lions", "record": "10-1", "picks": 11 },
+        "kryptonite": { "team": "Chargers", "record": "0-4" }
+      },
+      "Adam": {
+        "soloRecord": "1-5",
+        "sheepPct": 88,
+        "homer": { "team": "Jaguars", "record": "7-4", "picks": 12 },
+        "kryptonite": { "team": "Titans", "record": "0-3" }
+      },
+      "Hayden": {
+        "soloRecord": "8-11",
+        "sheepPct": 73,
+        "homer": { "team": "Bengals", "record": "9-3", "picks": 12 },
+        "kryptonite": { "team": "Chargers", "record": "0-3" }
+      },
+      "V": {
+        "soloRecord": "3-8",
+        "sheepPct": 82,
+        "homer": { "team": "Lions", "record": "10-1", "picks": 11 },
+        "kryptonite": { "team": "Chargers", "record": "0-3" }
+      }
+    };
+
+    const SHEET_TEAM_RECORDS = {"Dad": {"Broncos": [7, 0], "Vikings": [5, 0], "Patriots": [4, 0], "Lions": [10, 1], "49ers": [9, 1], "Chiefs": [7, 1], "Steelers": [5, 1], "Bears": [7, 2], "Bills": [7, 2], "Seahawks": [6, 2], "Packers": [5, 2], "Panthers": [5, 2], "Rams": [5, 2], "Bengals": [7, 3], "Jaguars": [6, 3], "Browns": [2, 1], "Colts": [2, 1], "Commanders": [2, 1], "Giants": [3, 2], "Cowboys": [3, 3], "Buccaneers": [2, 2], "Eagles": [2, 2], "Jets": [2, 2], "Ravens": [2, 2], "Raiders": [1, 1], "Saints": [1, 1], "Texans": [3, 7], "Chargers": [0, 4], "Falcons": [0, 2], "Cardinals": [0, 1], "Titans": [0, 1]}, "Mom": {"Vikings": [7, 0], "Broncos": [6, 0], "Lions": [10, 1], "49ers": [9, 1], "Steelers": [6, 1], "Packers": [4, 1], "Patriots": [4, 1], "Bills": [7, 2], "Chiefs": [7, 2], "Bears": [6, 2], "Seahawks": [6, 2], "Buccaneers": [3, 1], "Panthers": [5, 2], "Rams": [5, 2], "Bengals": [7, 3], "Jaguars": [6, 3], "Cowboys": [4, 2], "Browns": [2, 1], "Colts": [2, 1], "Giants": [2, 1], "Jets": [3, 2], "Ravens": [3, 2], "Commanders": [2, 2], "Eagles": [2, 2], "Raiders": [1, 1], "Saints": [1, 1], "Texans": [3, 5], "Chargers": [0, 4], "Falcons": [0, 2], "Cardinals": [0, 1], "Titans": [0, 1]}, "Hunter": {"49ers": [8, 0], "Broncos": [5, 0], "Lions": [7, 1], "Vikings": [6, 1], "Bengals": [7, 2], "Steelers": [3, 1], "Bears": [5, 2], "Bills": [5, 2], "Chiefs": [5, 2], "Seahawks": [4, 2], "Buccaneers": [2, 1], "Patriots": [2, 1], "Jaguars": [6, 4], "Rams": [3, 2], "Packers": [3, 3], "Browns": [2, 2], "Commanders": [2, 2], "Eagles": [2, 2], "Cowboys": [1, 1], "Giants": [1, 1], "Colts": [3, 4], "Ravens": [3, 4], "Panthers": [2, 3], "Raiders": [2, 3], "Texans": [3, 6], "Jets": [2, 4], "Cardinals": [1, 3], "Chargers": [1, 4], "Saints": [1, 4], "Falcons": [1, 5], "Titans": [0, 3], "Dolphins": [0, 2]}, "Abby": {"Vikings": [7, 0], "Broncos": [6, 0], "Lions": [10, 1], "49ers": [9, 1], "Bears": [6, 1], "Packers": [5, 1], "Patriots": [5, 1], "Steelers": [5, 1], "Bills": [7, 2], "Chiefs": [7, 2], "Giants": [3, 1], "Jaguars": [5, 2], "Seahawks": [5, 2], "Bengals": [7, 3], "Panthers": [4, 2], "Rams": [4, 2], "Ravens": [4, 2], "Buccaneers": [2, 1], "Colts": [2, 1], "Browns": [3, 2], "Cowboys": [3, 2], "Jets": [3, 2], "Eagles": [2, 2], "Raiders": [1, 1], "Commanders": [2, 3], "Saints": [1, 2], "Texans": [3, 7], "Chargers": [0, 4], "Cardinals": [0, 2], "Falcons": [0, 1]}, "Adam": {"Lions": [9, 1], "49ers": [7, 1], "Broncos": [7, 1], "Chiefs": [7, 1], "Bengals": [8, 2], "Vikings": [7, 2], "Bills": [6, 2], "Seahawks": [6, 2], "Jets": [3, 1], "Patriots": [3, 1], "Bears": [5, 2], "Steelers": [5, 2], "Panthers": [4, 2], "Rams": [4, 2], "Commanders": [2, 1], "Raiders": [2, 1], "Jaguars": [7, 4], "Buccaneers": [3, 2], "Ravens": [3, 2], "Colts": [2, 2], "Giants": [2, 2], "Packers": [2, 2], "Cowboys": [2, 3], "Eagles": [2, 4], "Browns": [1, 2], "Texans": [2, 5], "Chargers": [0, 3], "Falcons": [0, 3], "Titans": [0, 3], "Saints": [0, 2], "Cardinals": [0, 1]}, "Hayden": {"Lions": [9, 0], "Chiefs": [7, 0], "49ers": [5, 0], "Vikings": [4, 0], "Broncos": [7, 1], "Bears": [6, 1], "Bills": [7, 2], "Bengals": [9, 3], "Giants": [3, 1], "Jaguars": [4, 2], "Packers": [4, 2], "Panthers": [4, 2], "Patriots": [4, 2], "Rams": [4, 2], "Raiders": [2, 1], "Seahawks": [5, 3], "Jets": [3, 2], "Buccaneers": [4, 3], "Ravens": [4, 4], "Cowboys": [3, 3], "Commanders": [2, 2], "Eagles": [2, 2], "Texans": [2, 2], "Steelers": [1, 1], "Colts": [3, 5], "Browns": [2, 4], "Cardinals": [1, 2], "Falcons": [1, 2], "Titans": [1, 2], "Chargers": [0, 3], "Saints": [0, 2], "Dolphins": [0, 1]}, "V": {"Vikings": [8, 0], "Broncos": [7, 0], "Packers": [5, 0], "Patriots": [3, 0], "Saints": [2, 0], "Lions": [10, 1], "49ers": [8, 1], "Giants": [4, 1], "Steelers": [4, 1], "Bears": [7, 2], "Bengals": [7, 2], "Bills": [7, 2], "Jaguars": [7, 2], "Chiefs": [6, 2], "Jets": [3, 1], "Rams": [3, 1], "Seahawks": [6, 3], "Panthers": [4, 2], "Browns": [3, 2], "Ravens": [3, 3], "Buccaneers": [2, 2], "Colts": [2, 2], "Commanders": [2, 2], "Cowboys": [2, 3], "Eagles": [2, 3], "Raiders": [2, 3], "Dolphins": [1, 2], "Texans": [2, 5], "Chargers": [0, 3], "Cardinals": [0, 1], "Falcons": [0, 1]}};
+
+    const SHEET_H2H_DATA = {"Dad": {"Mom": {"w": 4, "l": 7}, "Hunter": {"w": 35, "l": 13}, "Abby": {"w": 9, "l": 10}, "Adam": {"w": 18, "l": 9}, "Hayden": {"w": 29, "l": 22}, "V": {"w": 16, "l": 18}}, "Mom": {"Dad": {"w": 7, "l": 4}, "Hunter": {"w": 37, "l": 12}, "Abby": {"w": 11, "l": 9}, "Adam": {"w": 18, "l": 6}, "Hayden": {"w": 29, "l": 19}, "V": {"w": 18, "l": 17}}, "Hunter": {"Dad": {"w": 13, "l": 35}, "Mom": {"w": 12, "l": 37}, "Abby": {"w": 17, "l": 40}, "Adam": {"w": 17, "l": 30}, "Hayden": {"w": 28, "l": 43}, "V": {"w": 19, "l": 43}}, "Abby": {"Dad": {"w": 10, "l": 9}, "Mom": {"w": 9, "l": 11}, "Hunter": {"w": 40, "l": 17}, "Adam": {"w": 23, "l": 13}, "Hayden": {"w": 30, "l": 22}, "V": {"w": 18, "l": 19}}, "Adam": {"Dad": {"w": 9, "l": 18}, "Mom": {"w": 6, "l": 18}, "Hunter": {"w": 30, "l": 17}, "Abby": {"w": 13, "l": 23}, "Hayden": {"w": 25, "l": 27}, "V": {"w": 18, "l": 29}}, "Hayden": {"Dad": {"w": 22, "l": 29}, "Mom": {"w": 19, "l": 29}, "Hunter": {"w": 43, "l": 28}, "Abby": {"w": 22, "l": 30}, "Adam": {"w": 27, "l": 25}, "V": {"w": 25, "l": 34}}, "V": {"Dad": {"w": 18, "l": 16}, "Mom": {"w": 17, "l": 18}, "Hunter": {"w": 43, "l": 19}, "Abby": {"w": 19, "l": 18}, "Adam": {"w": 29, "l": 18}, "Hayden": {"w": 34, "l": 25}}};
+
+    const SHEET_STREAK_DATA = {"Dad": {"bestRun": 21, "streak": "W3", "bestWeek": "W13 (16)", "adjNote": "W6/W11 ÷2", "bestRunSpan": "W8–W10"}, "Mom": {"bestRun": 13, "streak": "W3", "bestWeek": "W13 (17)", "adjNote": "W6/W11 ÷2", "bestRunSpan": "W8–W9"}, "Hunter": {"bestRun": 6, "streak": "L2", "bestWeek": "W13 (11)", "adjNote": "W6/W11 ÷2", "bestRunSpan": "W4"}, "Abby": {"bestRun": 11, "streak": "W3", "bestWeek": "W13 (16)", "adjNote": "W6/W11 ÷2", "bestRunSpan": "W8–W9"}, "Adam": {"bestRun": 9, "streak": "L1", "bestWeek": "W13 (14)", "adjNote": "W6/W11 ÷2", "bestRunSpan": "W7–W8"}, "Hayden": {"bestRun": 10, "streak": "W2", "bestWeek": "W13 (16)", "adjNote": "W6/W11 ÷2", "bestRunSpan": "W7–W8"}, "V": {"bestRun": 10, "streak": "W3", "bestWeek": "W13 (15)", "adjNote": "W6/W11 ÷2", "bestRunSpan": "W7–W8"}};
+
+    const PLAYER_BAR_GRADIENTS = {
+      "V": "linear-gradient(90deg, #991b1b 0%, #dc2626 100%)",
+      "Mom": "linear-gradient(90deg, #14532d 0%, #16a34a 100%)",
+      "Abby": "linear-gradient(90deg, #7f1d1d 0%, #b91c1c 100%)",
+      "Dad": "linear-gradient(90deg, #166534 0%, #22c55e 100%)",
+      "Hayden": "linear-gradient(90deg, #881337 0%, #be123c 100%)",
+      "Adam": "linear-gradient(90deg, #065f46 0%, #10b981 100%)",
+      "Hunter": "linear-gradient(90deg, #6e1a21 0%, #991b1b 100%)"
+    };
+
+    // Weekly wins for Weeks 1–14
+    const WEEKLY_WINS_BY_PLAYER = {
+      "Dad":    [9,  8,  6,  9,  9,  14, 8,  9,  13, 10, 16, 8,  7,  9],
+      "Mom":    [11, 8,  7,  10, 9,  12, 8,  9,  12, 10, 16, 8,  8,  9],
+      "Hunter": [10, 8,  8,  9,  7,  14, 5,  6,  8,  6,  12, 7,  4,  7],
+      "Abby":   [9,  9,  9,  9,  11, 14, 6,  9,  11, 9,  16, 8,  7,  9],
+      "Adam":   [10, 8,  7,  7,  8,  10, 8,  9,  10, 9,  16, 8,  6,  8],
+      "Hayden": [8,  7,  10, 9,  7,  12, 9,  10, 9,  8,  18, 5,  9,  7],
+      "V":      [10, 8,  11, 9,  7,  16, 9,  8,  11, 9,  18, 8,  7,  8]
+    };
+
+    const PRIOR_WINS = {
+      "V":      { w14Wins: 8, wins: 139, prevRank: 1 },
+      "Mom":    { w14Wins: 9, wins: 137, prevRank: 2 },
+      "Abby":   { w14Wins: 9, wins: 136, prevRank: 3 },
+      "Dad":    { w14Wins: 9, wins: 135, prevRank: 4 },
+      "Hayden": { w14Wins: 7, wins: 128, prevRank: 5 },
+      "Adam":   { w14Wins: 8, wins: 124, prevRank: 6 },
+      "Hunter": { w14Wins: 7, wins: 111, prevRank: 7 }
+    };
+
+    // Week 15 Matchups & Picks
+    const PICKS_DATA = [
+      { away: "Jacksonville Jaguars", home: "Houston Texans", picks: { Dad: "Jaguars", Mom: "Jaguars", Hunter: "Texans", Abby: "Texans", Adam: "Jaguars", Hayden: "Jaguars", V: "Texans" } },
+      { away: "Baltimore Ravens", home: "Pittsburgh Steelers", picks: { Dad: "Steelers", Mom: "Steelers", Hunter: "Steelers", Abby: "Steelers", Adam: "Steelers", Hayden: "Ravens", V: "Steelers" } },
+      { away: "Cleveland Browns", home: "New York Giants", picks: { Dad: "Giants", Mom: "Giants", Hunter: "Giants", Abby: "Giants", Adam: "Giants", Hayden: "Giants", V: "Giants" } },
+      { away: "Indianapolis Colts", home: "Tennessee Titans", picks: { Dad: "Titans", Mom: "Colts", Hunter: "Titans", Abby: "Colts", Adam: "Colts", Hayden: "Titans", V: "Colts" } },
+      { away: "Miami Dolphins", home: "Green Bay Packers", picks: { Dad: "Packers", Mom: "Packers", Hunter: "Dolphins", Abby: "Packers", Adam: "Packers", Hayden: "Packers", V: "Packers" } },
+      { away: "New Orleans Saints", home: "Tampa Bay Buccaneers", picks: { Dad: "Buccaneers", Mom: "Buccaneers", Hunter: "Saints", Abby: "Buccaneers", Adam: "Buccaneers", Hayden: "Buccaneers", V: "Buccaneers" } },
+      { away: "Cincinnati Bengals", home: "Carolina Panthers", picks: { Dad: "Bengals", Mom: "Bengals", Hunter: "Bengals", Abby: "Bengals", Adam: "Bengals", Hayden: "Panthers", V: "Panthers" } },
+      { away: "Atlanta Falcons", home: "Washington Commanders", picks: { Dad: "Commanders", Mom: "Commanders", Hunter: "Falcons", Abby: "Commanders", Adam: "Commanders", Hayden: "Commanders", V: "Commanders" } },
+      { away: "New York Jets", home: "Arizona Cardinals", picks: { Dad: "Jets", Mom: "Jets", Hunter: "Cardinals", Abby: "Jets", Adam: "Jets", Hayden: "Jets", V: "Jets" } },
+      { away: "Dallas Cowboys", home: "Los Angeles Rams", picks: { Dad: "Rams", Mom: "Rams", Hunter: "Rams", Abby: "Rams", Adam: "Rams", Hayden: "Cowboys", V: "Rams" } },
+      { away: "Denver Broncos", home: "Las Vegas Raiders", picks: { Dad: "Broncos", Mom: "Broncos", Hunter: "Raiders", Abby: "Broncos", Adam: "Broncos", Hayden: "Broncos", V: "Broncos" } },
+      { away: "Detroit Lions", home: "Minnesota Vikings", picks: { Dad: "Vikings", Mom: "Vikings", Hunter: "Vikings", Abby: "Vikings", Adam: "Vikings", Hayden: "Lions", V: "Vikings" } }
+    ];
+
+    const CURRENT_WEEK_IDX = 14; // 0 = W1 .. 14 = W15 Live
+    let leaderboardView = "current";
+    let raceWeekIndex = CURRENT_WEEK_IDX;
+    let raceUserPinnedWeek = false;
+    let raceTimer = null;
+    let lastSyncedAt = "";
+    let latestPlayerStats = null;
+
+    function formatLeaderboardLabel(player) {
+      const nick = NICKNAMES[player] || player;
+      return `${nick} <span class="text-[11px] font-semibold text-sub">(${player})</span>`;
+    }
+
+    function setLeaderboardView(view) {
+      leaderboardView = ["trend", "scout", "gamecast"].includes(view) ? view : "current";
+      const currentWrap = document.getElementById("leaderboard-current-wrap");
+      const trendWrap = document.getElementById("leaderboard-trend-wrap");
+      const scoutWrap = document.getElementById("leaderboard-scout-wrap");
+      const gamecastWrap = document.getElementById("leaderboard-gamecast-wrap");
+      const currentBtn = document.getElementById("btn-view-current");
+      const trendBtn = document.getElementById("btn-view-trend");
+      const scoutBtn = document.getElementById("btn-view-scout");
+      const gamecastBtnEl = document.getElementById("btn-view-gamecast");
+      const title = document.getElementById("leaderboard-title");
+      const subtitle = document.getElementById("leaderboard-subtitle");
+
+      const activeClasses = "px-3 py-1.5 text-xs font-extrabold rounded-lg transition-all btn-evergreen shadow-sm cursor-pointer";
+      const inactiveClasses = "px-3 py-1.5 text-xs font-extrabold rounded-lg transition-all text-sub hover:text-main cursor-pointer";
+
+      stopRacePlayback();
+      currentWrap.classList.add("hidden");
+      trendWrap.classList.add("hidden");
+      scoutWrap.classList.add("hidden");
+      if (gamecastWrap) gamecastWrap.classList.add("hidden");
+      currentBtn.className = inactiveClasses;
+      trendBtn.className = inactiveClasses;
+      scoutBtn.className = inactiveClasses;
+      if (gamecastBtnEl) gamecastBtnEl.className = inactiveClasses;
+
+      if (leaderboardView === "trend") {
+        trendWrap.classList.remove("hidden");
+        trendBtn.className = activeClasses;
+        if (title) title.innerHTML = `🎁 Live Sleigh Bar Race (W1 → Live W15) 🎄`;
+        if (subtitle) subtitle.innerText = "F1-style interval behind the elf ahead • Scrub W1–W15 or hit Play";
+      } else if (leaderboardView === "scout") {
+        scoutWrap.classList.remove("hidden");
+        scoutBtn.className = activeClasses;
+        if (title) title.innerHTML = `🦌 Holiday Scout Report (Solo Reindeer & Team Badges) 🎁`;
+        if (subtitle) subtitle.innerText = "Contrarian/Sheep Index + Homer & Kryptonite teams from your Google Sheet";
+      } else if (leaderboardView === "gamecast") {
+        if (gamecastWrap) gamecastWrap.classList.remove("hidden");
+        if (gamecastBtnEl) gamecastBtnEl.className = activeClasses;
+        if (title) title.innerHTML = `📺 Week 15 Gamecast Board 🎄`;
+        if (subtitle) subtitle.innerText = "Live scores, win probability bars & elf pick breakdowns";
+        renderGamecast(latestGameMap);
+      } else {
+        currentWrap.classList.remove("hidden");
+        currentBtn.className = activeClasses;
+        if (title) title.innerHTML = `🎄 Elves Standings (Through Week 14 + Week 15) 🎁`;
+        if (subtitle) subtitle.innerText = "Rank pinned left • Holiday nickname & name • Wk 15 presents, Total & Prior wins";
+      }
+
+      if (latestPlayerStats) {
+        renderLeaderboard(latestPlayerStats);
+      }
+    }
+
+    let expandedTeamPlayers = new Set();
+
+    function toggleTeamRecords(player) {
+      if (expandedTeamPlayers.has(player)) {
+        expandedTeamPlayers.delete(player);
+      } else {
+        expandedTeamPlayers.add(player);
+      }
+      renderScoutReport();
+    }
+
+    function renderScoutReport() {
+      renderClutchPerformers(latestGameMap);
+      const contrarianBody = document.getElementById("scout-contrarian-body");
+      const teamsGrid = document.getElementById("scout-teams-grid");
+      const statusEl = document.getElementById("scout-data-status");
+      if (!contrarianBody || !teamsGrid) return;
+
+      const hasSheet = Boolean(SHEET_SCOUT_DATA);
+
+      if (statusEl) {
+        statusEl.innerText = hasSheet
+          ? "Loaded historical Google Sheets scout metrics (W1–W15)"
+          : "Awaiting Google Sheet export for historical scout metrics";
+      }
+
+      const sortedPlayers = [...PLAYERS].sort((a, b) => {
+        const sheepA = hasSheet && SHEET_SCOUT_DATA[a]?.sheepPct != null ? SHEET_SCOUT_DATA[a].sheepPct : -1;
+        const sheepB = hasSheet && SHEET_SCOUT_DATA[b]?.sheepPct != null ? SHEET_SCOUT_DATA[b].sheepPct : -1;
+        return sheepB - sheepA;
+      });
+
+      contrarianBody.innerHTML = sortedPlayers.map(player => {
+        const sheet = hasSheet ? SHEET_SCOUT_DATA[player] : null;
+        const soloRecord = sheet?.soloRecord || "—";
+        const seasonSheep = sheet?.sheepPct != null ? `${sheet.sheepPct}%` : "—";
+
+        return `
+          <tr class="hover:bg-white/5">
+            <td class="py-1.5 sm:py-2.5 px-2 sm:px-3 font-black text-main truncate" title="${NICKNAMES[player] || player} (${player})">${formatLeaderboardLabel(player)}</td>
+            <td class="py-1.5 sm:py-2.5 px-1.5 sm:px-3 text-center text-amber-300 font-extrabold whitespace-nowrap">${soloRecord}</td>
+            <td class="py-1.5 sm:py-2.5 px-1.5 sm:px-3 text-center text-emerald-300 font-extrabold whitespace-nowrap">${seasonSheep}</td>
+          </tr>
+        `;
+      }).join("");
+
+      teamsGrid.innerHTML = sortedPlayers.map(player => {
+        const sheet = hasSheet ? SHEET_SCOUT_DATA[player] : null;
+        const homerText = sheet?.homer ? `${sheet.homer.team} (${sheet.homer.record}, ${sheet.homer.picks})` : "—";
+        const kryptoniteText = sheet?.kryptonite ? `${sheet.kryptonite.team} (${sheet.kryptonite.record})` : "—";
+        const isExpanded = expandedTeamPlayers.has(player);
+        const recordsObj = (typeof SHEET_TEAM_RECORDS !== 'undefined' && SHEET_TEAM_RECORDS[player]) ? SHEET_TEAM_RECORDS[player] : {};
+        const recordEntries = Object.entries(recordsObj);
+
+        const rowsHTML = recordEntries.map(([team, wl]) => {
+          const w = wl[0];
+          const l = wl[1];
+          const tot = w + l;
+          const pct = tot > 0 ? Math.round((w / tot) * 100) : 0;
+          const colorCls = pct >= 70 ? "text-emerald-300" : (pct <= 40 ? "text-red-300" : "text-amber-200");
+          return `
+            <tr class="border-t border-white/10">
+              <td class="py-1 pr-2 font-semibold text-main truncate">${team}</td>
+              <td class="py-1 px-1.5 text-center font-bold ${colorCls} whitespace-nowrap">${w}-${l}</td>
+              <td class="py-1 pl-1.5 text-right text-sub whitespace-nowrap">${pct}%</td>
+            </tr>
+          `;
+        }).join("");
+
+        return `
+          <div class="bg-[#0b1f15]/90 border border-amber-300/25 rounded-xl p-3 space-y-1.5">
+            <div class="font-black text-xs sm:text-sm text-main">${formatLeaderboardLabel(player)}</div>
+            <div class="text-[11px] sm:text-xs flex items-center justify-between gap-2">
+              <span class="text-emerald-300 font-bold shrink-0">🎄 Homer:</span>
+              <span class="text-main font-semibold text-right truncate">${homerText}</span>
+            </div>
+            <div class="text-[11px] sm:text-xs flex items-center justify-between gap-2">
+              <span class="text-red-300 font-bold shrink-0">🎁 Kryptonite:</span>
+              <span class="text-red-200 font-semibold text-right truncate">${kryptoniteText}</span>
+            </div>
+            <button
+              type="button"
+              onclick="toggleTeamRecords('${player}')"
+              class="w-full mt-1.5 py-1.5 px-2.5 rounded-lg bg-[#14532d]/50 hover:bg-[#14532d]/80 border border-emerald-400/30 text-[11px] font-bold text-emerald-100 flex items-center justify-between transition-colors cursor-pointer"
+            >
+              <span>${isExpanded ? 'Hide' : 'Show'} All NFL Team Records (${recordEntries.length})</span>
+              <i class="fa-solid ${isExpanded ? 'fa-chevron-up' : 'fa-chevron-down'} text-[10px]"></i>
+            </button>
+            ${isExpanded ? `
+              <div class="mt-2 pt-1.5 border-t border-amber-300/20 max-h-60 overflow-y-auto pr-1">
+                <table class="w-full text-[11px] border-collapse">
+                  <thead>
+                    <tr class="text-[10px] uppercase tracking-wider text-sub">
+                      <th class="text-left pb-1">Team</th>
+                      <th class="text-center pb-1">W–L</th>
+                      <th class="text-right pb-1">Win %</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${rowsHTML}
+                  </tbody>
+                </table>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function stopRacePlayback() {
+      if (raceTimer) {
+        clearInterval(raceTimer);
+        raceTimer = null;
+      }
+      const icon = document.getElementById("race-play-icon");
+      const label = document.getElementById("race-play-label");
+      if (icon) icon.className = "fa-solid fa-play";
+      if (label) label.innerText = "Play";
+    }
+
+    function toggleRacePlayback() {
+      const icon = document.getElementById("race-play-icon");
+      const label = document.getElementById("race-play-label");
+
+      if (raceTimer) {
+        stopRacePlayback();
+        return;
+      }
+
+      raceUserPinnedWeek = true;
+      if (raceWeekIndex >= CURRENT_WEEK_IDX) {
+        raceWeekIndex = 0;
+        const slider = document.getElementById("race-week-slider");
+        if (slider) slider.value = "0";
+      }
+      if (latestPlayerStats) renderBarRace(latestPlayerStats);
+
+      if (icon) icon.className = "fa-solid fa-pause";
+      if (label) label.innerText = "Pause";
+
+      raceTimer = setInterval(() => {
+        if (raceWeekIndex < CURRENT_WEEK_IDX) {
+          raceWeekIndex += 1;
+          const slider = document.getElementById("race-week-slider");
+          if (slider) slider.value = String(raceWeekIndex);
+          if (latestPlayerStats) renderBarRace(latestPlayerStats);
+        } else {
+          raceUserPinnedWeek = false;
+          stopRacePlayback();
+          if (latestPlayerStats) renderBarRace(latestPlayerStats);
+        }
+      }, 900);
+    }
+
+    function handleRaceSlider(val) {
+      stopRacePlayback();
+      const idx = Math.max(0, Math.min(CURRENT_WEEK_IDX, parseInt(val, 10) || 0));
+      raceWeekIndex = idx;
+      raceUserPinnedWeek = (idx !== CURRENT_WEEK_IDX);
+      if (latestPlayerStats) {
+        renderBarRace(latestPlayerStats);
+      }
+    }
+
+    function buildCumulativeByWeek(playerStats) {
+      const totalWeeks = CURRENT_WEEK_IDX + 1;
+      const table = Array.from({ length: totalWeeks }, () => ({}));
+      PLAYERS.forEach(p => {
+        const w1To14 = WEEKLY_WINS_BY_PLAYER[p] || [];
+        let running = 0;
+        for (let w = 0; w < CURRENT_WEEK_IDX; w++) {
+          running += (w1To14[w] || 0);
+          table[w][p] = running;
+        }
+        running += (playerStats[p]?.week15Points || 0);
+        table[CURRENT_WEEK_IDX][p] = running;
+      });
+      return table;
+    }
+
+    function renderBarRace(playerStats) {
+      const list = document.getElementById("race-bars-list");
+      const badge = document.getElementById("race-week-badge");
+      const note = document.getElementById("race-live-note");
+      if (!list) return;
+
+      if (!raceUserPinnedWeek) {
+        raceWeekIndex = CURRENT_WEEK_IDX;
+        const slider = document.getElementById("race-week-slider");
+        if (slider) slider.value = String(CURRENT_WEEK_IDX);
+      }
+
+      const cumByWeek = buildCumulativeByWeek(playerStats);
+      const activeTotals = cumByWeek[raceWeekIndex];
+      const isLiveWeek = (raceWeekIndex === CURRENT_WEEK_IDX);
+
+      if (badge) {
+        badge.innerText = isLiveWeek ? "🎁 W15 (LIVE)" : `WK ${raceWeekIndex + 1}`;
+      }
+      if (note) {
+        note.innerText = isLiveWeek
+          ? `Live • ${lastSyncedAt || "just now"}`
+          : `Through Week ${raceWeekIndex + 1}`;
+      }
+
+      const ranked = [...PLAYERS].sort((a, b) => {
+        const diff = (activeTotals[b] || 0) - (activeTotals[a] || 0);
+        if (diff !== 0) return diff;
+        return (PRIOR_WINS[a]?.prevRank || 99) - (PRIOR_WINS[b]?.prevRank || 99);
+      });
+
+      const maxWins = Math.max(1, ...PLAYERS.map(p => activeTotals[p] || 0));
+      const rowHeight = 46;
+      list.style.height = `${ranked.length * rowHeight}px`;
+
+      let rankNum = 1;
+      const rankByPlayer = {};
+      const gapByPlayer = {};
+
+      ranked.forEach((p, idx) => {
+        const currTotal = activeTotals[p] || 0;
+        if (idx > 0 && currTotal < (activeTotals[ranked[idx - 1]] || 0)) {
+          rankNum = idx + 1;
+        }
+        rankByPlayer[p] = rankNum;
+
+        if (idx === 0) {
+          gapByPlayer[p] = { text: "HEAD ELF", isLeader: true };
+        } else {
+          const aheadTotal = activeTotals[ranked[idx - 1]] || 0;
+          const behindAhead = Math.max(0, aheadTotal - currTotal);
+          gapByPlayer[p] = { text: `-${behindAhead}`, isLeader: false };
+        }
+      });
+
+      const existingRows = {};
+      list.querySelectorAll("[data-race-player]").forEach(el => {
+        existingRows[el.getAttribute("data-race-player")] = el;
+      });
+
+      PLAYERS.forEach(player => {
+        const posIndex = ranked.indexOf(player);
+        const total = activeTotals[player] || 0;
+        const weekGain = raceWeekIndex < CURRENT_WEEK_IDX
+          ? (WEEKLY_WINS_BY_PLAYER[player]?.[raceWeekIndex] || 0)
+          : (playerStats[player]?.week15Points || 0);
+        const widthPct = Math.max(14, Math.round((total / maxWins) * 52));
+        const barBg = PLAYER_BAR_GRADIENTS[player] || "linear-gradient(90deg, #14532d, #991b1b)";
+        const gapInfo = gapByPlayer[player] || { text: "HEAD ELF", isLeader: true };
+
+        let lane = existingRows[player];
+        if (!lane) {
+          lane = document.createElement("div");
+          lane.setAttribute("data-race-player", player);
+          lane.className = "race-lane absolute left-0 right-0 h-10 flex items-center gap-1.5 sm:gap-2";
+          lane.innerHTML = `
+            <div class="w-7 text-center font-black text-xs text-emerald-300 shrink-0" data-slot="rank"></div>
+            <div class="w-24 sm:w-44 truncate text-xs sm:text-sm font-black text-main shrink-0" data-slot="name"></div>
+            <div class="flex-1 h-6 rounded-lg bg-[#071910] border border-amber-300/25 overflow-hidden relative flex items-center">
+              <div class="race-bar-fill h-full rounded-lg flex items-center justify-end pr-1.5 shadow-sm" data-slot="bar"></div>
+            </div>
+            <div class="w-12 sm:w-14 text-right shrink-0" data-slot="gap"></div>
+            <div class="w-9 text-right shrink-0 text-xs sm:text-sm font-black text-main" data-slot="total"></div>
+          `;
+          list.appendChild(lane);
+        }
+
+        lane.style.transform = `translateY(${posIndex * rowHeight}px)`;
+        const rankSlot = lane.querySelector('[data-slot="rank"]');
+        const nameSlot = lane.querySelector('[data-slot="name"]');
+        const barSlot = lane.querySelector('[data-slot="bar"]');
+        const gapSlot = lane.querySelector('[data-slot="gap"]');
+        const totalSlot = lane.querySelector('[data-slot="total"]');
+
+        if (rankSlot) rankSlot.innerText = `#${rankByPlayer[player]}`;
+        if (nameSlot) nameSlot.innerHTML = formatLeaderboardLabel(player);
+        if (barSlot) {
+          barSlot.style.width = `${widthPct}%`;
+          barSlot.style.background = barBg;
+          barSlot.innerHTML = `<span class="text-[9px] font-black text-[#0a2116] bg-amber-200 px-1 py-0.2 rounded">+${weekGain}</span>`;
+        }
+        if (gapSlot) {
+          if (gapInfo.isLeader) {
+            gapSlot.innerHTML = `<span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-[#14532d] text-emerald-100 border border-emerald-400/40 whitespace-nowrap">LEADER</span>`;
+          } else {
+            gapSlot.innerHTML = `<span class="text-[11px] sm:text-xs font-extrabold text-red-300 whitespace-nowrap">${gapInfo.text}</span>`;
+          }
+        }
+        if (totalSlot) {
+          totalSlot.innerText = `${total}`;
+        }
+      });
+    }
+
+    function formatCountdown(msDiff) {
+      if (!Number.isFinite(msDiff) || msDiff <= 0) return "Sleigh launching!";
+      const totalMins = Math.floor(msDiff / 60000);
+      const hrs = Math.floor(totalMins / 60);
+      const mins = totalMins % 60;
+      if (hrs > 0) return `in ${hrs}h ${mins}m`;
+      return `in ${mins}m`;
+    }
+
+    function updateSlateStatus(gameMap, syncedAt) {
+      if (syncedAt) lastSyncedAt = syncedAt;
+
+      const orderedSlate = PICKS_DATA
+        .map((item, idx) => {
+          const game = gameMap[item.home.toLowerCase()] || gameMap[item.away.toLowerCase()] || null;
+          const sortTime = game && Number.isFinite(game.startTime) ? game.startTime : Number.MAX_SAFE_INTEGER;
+          return { item, game, idx, sortTime };
+        })
+        .sort((a, b) => (a.sortTime - b.sortTime) || (a.idx - b.idx));
+
+      const matchedGames = orderedSlate.map(entry => entry.game).filter(Boolean);
+      const liveGames = matchedGames.filter(g => g.statusState === 'in');
+      const finalGames = matchedGames.filter(g => g.statusState === 'post');
+      const upcomingEntries = orderedSlate.filter(entry =>
+        (!entry.game || (entry.game.statusState !== 'in' && entry.game.statusState !== 'post')) &&
+        Number.isFinite(entry.sortTime) &&
+        entry.sortTime < Number.MAX_SAFE_INTEGER
+      );
+
+      const startedCount = liveGames.length + finalGames.length;
+      const cheerPct = Math.min(100, Math.max(12, Math.round((startedCount / Math.max(1, PICKS_DATA.length)) * 100)));
+
+      // 5. Update Animated Christmas Cheer Meter
+      const cheerBar = document.getElementById("cheer-meter-bar");
+      const cheerBarMobile = document.getElementById("cheer-meter-bar-mobile");
+      const cheerPctMobile = document.getElementById("cheer-pct-mobile");
+      if (cheerBar) cheerBar.style.width = `${cheerPct}%`;
+      if (cheerBarMobile) cheerBarMobile.style.width = `${cheerPct}%`;
+      if (cheerPctMobile) cheerPctMobile.innerText = `${cheerPct}%`;
+
+      let cheer = 0;
+      if (startedCount >= 10) cheer = 5;
+      else if (startedCount >= 8) cheer = 4;
+      else if (startedCount >= 5) cheer = 3;
+      else if (startedCount >= 3) cheer = 2;
+      else if (startedCount >= 1) cheer = 1;
+
+      const treeString = "🎄".repeat(cheer) + "🎁".repeat(5 - cheer);
+      const headerStars = document.getElementById("wanted-stars");
+      const bannerStars = document.getElementById("banner-stars");
+      const ticker = document.getElementById("hud-ticker");
+      const subticker = document.getElementById("hud-subticker");
+      const modeBadge = document.getElementById("slate-mode-badge");
+      const liveDot = document.getElementById("status-live-dot");
+      const dispatchLabel = document.getElementById("dispatch-live-label");
+
+      if (headerStars) headerStars.innerText = treeString;
+      if (bannerStars) bannerStars.innerText = treeString;
+
+      if (liveGames.length > 0) {
+        if (modeBadge) {
+          modeBadge.innerText = "🎄 LIVE SLEIGH";
+          modeBadge.className = "text-emerald-300 font-black";
+        }
+        if (liveDot) liveDot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-ping inline-block";
+        if (ticker) ticker.innerText = `🎁 LIVE: ${liveGames.length} Unwrapping • ${finalGames.length}/${PICKS_DATA.length} Final`;
+        const featured = liveGames[0];
+        if (subticker) subticker.innerText = `Live: ${featured.awayTeam} ${featured.awayScore} - ${featured.homeScore} ${featured.homeTeam} (${featured.statusDetail})`;
+        if (dispatchLabel) dispatchLabel.innerText = `Live North Pole feed • Synced ${lastSyncedAt || "just now"}`;
+      } else if (finalGames.length === PICKS_DATA.length && PICKS_DATA.length > 0) {
+        if (modeBadge) {
+          modeBadge.innerText = "🎁 ALL WRAPPED";
+          modeBadge.className = "text-emerald-300 font-black";
+        }
+        if (liveDot) liveDot.className = "w-2 h-2 rounded-full bg-emerald-400 inline-block";
+        if (ticker) ticker.innerText = `🎄 SLATE COMPLETE: All ${PICKS_DATA.length} Gifts Opened!`;
+        if (subticker) subticker.innerText = `1X Week 15 points locked • Synced ${lastSyncedAt || "just now"}`;
+        if (dispatchLabel) dispatchLabel.innerText = `All holiday games final • Synced ${lastSyncedAt || "just now"}`;
+      } else {
+        if (modeBadge) {
+          modeBadge.innerText = "PRE-GAME";
+          modeBadge.className = "text-amber-300 font-black";
+        }
+        if (liveDot) liveDot.className = "w-2 h-2 rounded-full bg-red-400 inline-block";
+        if (ticker) ticker.innerText = `🎄 SLATE: 0 Live • ${finalGames.length} Final • ${PICKS_DATA.length - finalGames.length} Under the Tree`;
+        if (upcomingEntries.length > 0) {
+          const nextTime = upcomingEntries[0].sortTime;
+          const kickoffLabel = new Date(nextTime).toLocaleTimeString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
+          const countdownText = formatCountdown(nextTime - Date.now());
+          if (subticker) subticker.innerText = `Next kickoff: ${kickoffLabel} (${countdownText}) • Polls every 30s`;
+        } else if (subticker) {
+          subticker.innerText = `Waiting for ESPN Week 15 feed • Polls every 30s`;
+        }
+        if (dispatchLabel) dispatchLabel.innerText = `Pre-kickoff poll active • Synced ${lastSyncedAt || "just now"}`;
+      }
+    }
+
+    let selectedPlayers = new Set(PLAYERS);
+    let latestGameMap = {};
+
+    function initFilterButtons() {
+      const container = document.getElementById("filter-buttons");
+      PLAYERS.forEach(p => {
+        const btn = document.createElement("button");
+        btn.className = "px-2.5 py-1 text-xs font-bold rounded-lg transition-all btn-evergreen shadow-sm cursor-pointer";
+        btn.innerText = p;
+        btn.setAttribute("data-player", p);
+        btn.onclick = () => handlePlayerClick(p);
+        container.appendChild(btn);
+      });
+    }
+
+    function handlePlayerClick(player) {
+      if (selectedPlayers.size === PLAYERS.length) {
+        selectedPlayers = new Set([player]);
+      } else {
+        if (selectedPlayers.has(player)) {
+          selectedPlayers.delete(player);
+          if (selectedPlayers.size === 0) {
+            selectedPlayers = new Set(PLAYERS);
+          }
+        } else {
+          selectedPlayers.add(player);
+        }
+      }
+
+      updateFilterButtonStyles();
+      if (latestGameMap) renderDashboard(latestGameMap);
+    }
+
+    function selectAllFilter() {
+      selectedPlayers = new Set(PLAYERS);
+      updateFilterButtonStyles();
+      if (latestGameMap) renderDashboard(latestGameMap);
+    }
+
+    function clearAllFilter() {
+      selectedPlayers = new Set([PLAYERS[0]]);
+      updateFilterButtonStyles();
+      if (latestGameMap) renderDashboard(latestGameMap);
+    }
+
+    function updateFilterButtonStyles() {
+      document.querySelectorAll("#filter-buttons button[data-player]").forEach(btn => {
+        const p = btn.getAttribute("data-player");
+        if (selectedPlayers.has(p)) {
+          btn.className = "px-2.5 py-1 text-xs font-bold rounded-lg transition-all btn-evergreen shadow-sm cursor-pointer";
+        } else {
+          btn.className = "px-2.5 py-1 text-xs font-bold rounded-lg transition-all bg-[#071910] text-sub hover:text-main border border-amber-300/20 cursor-pointer";
+        }
+      });
+    }
+
+    function checkTeamMatch(teamFullName, pickName) {
+      if (!teamFullName || !pickName) return false;
+      const cleanTeam = teamFullName.toLowerCase().trim();
+      const cleanPick = pickName.toLowerCase().trim();
+      if (cleanTeam.includes(cleanPick) || cleanPick.includes(cleanTeam)) return true;
+
+      const teamAliases = {
+        "bears": ["chicago", "bears"],
+        "vikings": ["minnesota", "vikings"],
+        "eagles": ["philadelphia", "eagles"],
+        "titans": ["tennessee", "titans"],
+        "packers": ["green bay", "packers"],
+        "jets": ["ny jets", "new york jets", "jets"],
+        "panthers": ["carolina", "panthers"],
+        "falcons": ["atlanta", "falcons"],
+        "saints": ["new orleans", "saints"],
+        "ravens": ["baltimore", "ravens"],
+        "bengals": ["cincinnati", "bengals"],
+        "texans": ["houston", "texans"],
+        "browns": ["cleveland", "browns"],
+        "buccaneers": ["tampa bay", "buccaneers", "bucs"],
+        "steelers": ["pittsburgh", "steelers"],
+        "patriots": ["new england", "patriots", "pats"],
+        "raiders": ["las vegas", "raiders"],
+        "chargers": ["la chargers", "los angeles chargers", "chargers"],
+        "jaguars": ["jacksonville", "jaguars", "jags"],
+        "broncos": ["denver", "broncos"],
+        "commanders": ["washington", "commanders"],
+        "cowboys": ["dallas", "cowboys"],
+        "seahawks": ["seattle", "seahawks"],
+        "cardinals": ["arizona", "cardinals"],
+        "49ers": ["san francisco", "49ers", "niners"],
+        "dolphins": ["miami", "dolphins"],
+        "colts": ["indianapolis", "colts"],
+        "chiefs": ["kansas city", "chiefs"],
+        "giants": ["ny giants", "new york giants", "giants"],
+        "lions": ["detroit", "lions"],
+        "bills": ["buffalo", "bills"],
+        "rams": ["la rams", "los angeles rams", "rams"]
+      };
+
+      const aliases = teamAliases[cleanPick] || [];
+      return aliases.some(alias => cleanTeam.includes(alias));
+    }
+
+    async function fetchNFLScores() {
+      const refreshIcon = document.getElementById('refresh-icon');
+      refreshIcon.classList.add('fa-spin');
+
+      try {
+        const response = await fetch("https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?seasontype=2&week=15");
+        const data = await response.json();
+        const liveEvents = data.events || [];
+
+        const gameMap = {};
+
+        liveEvents.forEach(event => {
+          const competition = event.competitions[0];
+          const homeComp = competition.competitors.find(c => c.homeAway === 'home');
+          const awayComp = competition.competitors.find(c => c.homeAway === 'away');
+
+          const statusState = event.status.type.state;
+          const statusDetail = event.status.type.shortDetail || event.status.type.detail;
+          const parsedDate = Date.parse(event.date || competition.date || "");
+          const startTime = Number.isFinite(parsedDate) ? parsedDate : Number.MAX_SAFE_INTEGER;
+
+          const homeScore = parseInt(homeComp.score || 0, 10);
+          const awayScore = parseInt(awayComp.score || 0, 10);
+
+          let homeWinPct = 50;
+          let awayWinPct = 50;
+
+          if (competition.situation && competition.situation.lastPlay && competition.situation.lastPlay.probability) {
+            homeWinPct = Math.round((competition.situation.lastPlay.probability.homeWinPercentage || 0.5) * 100);
+            awayWinPct = 100 - homeWinPct;
+          } else if (homeScore !== awayScore && statusState === 'in') {
+            const diff = homeScore - awayScore;
+            homeWinPct = Math.min(99, Math.max(1, Math.round(50 + diff * 3.5)));
+            awayWinPct = 100 - homeWinPct;
+          } else if (statusState === 'post') {
+            homeWinPct = homeScore > awayScore ? 100 : (homeScore < awayScore ? 0 : 50);
+            awayWinPct = 100 - homeWinPct;
+          }
+
+          let leadingTeam = null;
+          let losingTeam = null;
+          let isTied = false;
+
+          if (homeScore > awayScore) {
+            leadingTeam = homeComp.team.displayName;
+            losingTeam = awayComp.team.displayName;
+          } else if (awayScore > homeScore) {
+            leadingTeam = awayComp.team.displayName;
+            losingTeam = homeComp.team.displayName;
+          } else {
+            isTied = true;
+          }
+
+          const gameObj = {
+            homeTeam: homeComp.team.displayName,
+            awayTeam: awayComp.team.displayName,
+            homeLogo: homeComp.team.logo,
+            awayLogo: awayComp.team.logo,
+            homeScore: homeScore,
+            awayScore: awayScore,
+            homeWinPct: homeWinPct,
+            awayWinPct: awayWinPct,
+            statusState: statusState,
+            statusDetail: statusDetail,
+            startTime: startTime,
+            leadingTeam: leadingTeam,
+            losingTeam: losingTeam,
+            isTied: isTied
+          };
+
+          gameMap[homeComp.team.displayName.toLowerCase()] = gameObj;
+          gameMap[awayComp.team.displayName.toLowerCase()] = gameObj;
+        });
+
+        latestGameMap = gameMap;
+        const now = new Date();
+        const syncedAt = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        document.getElementById('last-updated').innerText = syncedAt;
+        updateSlateStatus(gameMap, syncedAt);
+        renderDashboard(gameMap);
+      } catch (err) {
+        console.error("Error fetching ESPN live scoreboard:", err);
+        const now = new Date();
+        const syncedAt = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        updateSlateStatus(latestGameMap || {}, syncedAt);
+        renderDashboard(latestGameMap || {});
+      }
+      refreshIcon.classList.remove('fa-spin');
+    }
+
+    function renderDashboard(gameMap) {
+      const headRow = document.getElementById("table-head-row");
+      const tbody = document.getElementById("matchups-body");
+
+      let headHTML = `
+        <th class="py-3.5 px-3 w-[190px] sm:w-[240px] sticky-col z-20">Matchup</th>
+        <th class="py-3.5 px-3 w-40 text-center">Score / Status / Win %</th>
+        <th class="py-3.5 px-2 w-28 text-center">Consensus</th>
+      `;
+
+      const visiblePlayers = PLAYERS.filter(p => selectedPlayers.has(p));
+      visiblePlayers.forEach(p => {
+        headHTML += `
+          <th class="py-3.5 px-2 text-center w-28">
+            <div class="font-extrabold text-white normal-case text-xs">${p}</div>
+          </th>
+        `;
+      });
+      headRow.innerHTML = headHTML;
+      tbody.innerHTML = "";
+
+      const playerStats = {};
+      PLAYERS.forEach(p => {
+        playerStats[p] = {
+          w14Wins: PRIOR_WINS[p] ? PRIOR_WINS[p].w14Wins : 0,
+          priorWins: PRIOR_WINS[p] ? PRIOR_WINS[p].wins : 0,
+          prevRank: PRIOR_WINS[p] ? PRIOR_WINS[p].prevRank : PLAYERS.length,
+          week15Points: 0,
+          startedGames: 0
+        };
+      });
+
+      const loneWolfPicks = [];
+
+      const sortedPicksData = PICKS_DATA
+        .map((item, idx) => {
+          const game = gameMap[item.home.toLowerCase()] || gameMap[item.away.toLowerCase()] || null;
+          const sortTime = game && Number.isFinite(game.startTime) ? game.startTime : Number.MAX_SAFE_INTEGER;
+          return { item, game, idx, sortTime };
+        })
+        .sort((a, b) => (a.sortTime - b.sortTime) || (a.idx - b.idx));
+
+      const nextGameSnapshot = {};
+
+      sortedPicksData.forEach(({ item, game }) => {
+        const gameHasStarted = Boolean(game && (game.statusState === 'in' || game.statusState === 'post'));
+
+        const pickCounts = {};
+        PLAYERS.forEach(p => {
+          const pick = item.picks[p];
+          pickCounts[pick] = (pickCounts[pick] || 0) + 1;
+          if (gameHasStarted) {
+            playerStats[p].startedGames += 1;
+          }
+        });
+
+        PLAYERS.forEach(p => {
+          const pick = item.picks[p];
+          if (pickCounts[pick] === 1) {
+            loneWolfPicks.push({ player: p, pick: pick, matchup: `${item.away} @ ${item.home}` });
+          }
+        });
+
+        const sortedPicks = Object.entries(pickCounts).sort((a, b) => b[1] - a[1]);
+        const topPick = sortedPicks[0];
+        const isUnanimous = topPick[1] === PLAYERS.length;
+
+        const uniquePickedTeams = [...new Set(PLAYERS.map(p => item.picks[p]))];
+        const tiedTeamStyles = ["pick-tied-evergreen", "pick-tied-crimson"];
+        const teamSideClass = {};
+        uniquePickedTeams.forEach((teamName, idx) => {
+          teamSideClass[teamName] = tiedTeamStyles[idx % tiedTeamStyles.length];
+        });
+
+        let consensusHTML = "";
+        if (isUnanimous) {
+          consensusHTML = `<span class="bg-[#14532d]/80 text-emerald-100 border border-emerald-400/40 text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap">7-0 Nice List</span>`;
+        } else {
+          const secondPick = sortedPicks[1];
+          consensusHTML = `<span class="bg-[#7f1d1d]/80 text-amber-100 border border-red-400/40 text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap">${topPick[1]} - ${secondPick[1]} Split</span>`;
+        }
+
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-white/5 transition-colors";
+
+        const awayLogoHTML = game && game.awayLogo ? `<img src="${game.awayLogo}" class="w-4 h-4 object-contain inline-block mr-1" alt="">` : '';
+        const homeLogoHTML = game && game.homeLogo ? `<img src="${game.homeLogo}" class="w-4 h-4 object-contain inline-block ml-1" alt="">` : '';
+
+        const matchupHTML = `
+          <td class="py-3 px-3 font-medium text-main sticky-col">
+            <div class="text-xs sm:text-sm leading-tight space-y-1">
+              <div class="flex items-center">${awayLogoHTML} <span class="font-semibold truncate">${item.away}</span></div>
+              <div class="text-[10px] text-amber-300/80 font-bold uppercase tracking-wider pl-4">at</div>
+              <div class="flex items-center"><span class="font-semibold truncate">${item.home}</span> ${homeLogoHTML}</div>
+            </div>
+          </td>
+        `;
+
+        let statusHTML = "";
+        if (game) {
+          const gameKey = `${item.away}@${item.home}`;
+          const scoreSig = `${game.awayScore}-${game.homeScore}`;
+          const scoreChanged = prevScoreSnapshot.games[gameKey] !== undefined && prevScoreSnapshot.games[gameKey] !== scoreSig;
+          nextGameSnapshot[gameKey] = scoreSig;
+
+          let badgeColor = "bg-[#0a2116] text-sub border border-amber-300/25";
+          let liveIndicator = "";
+
+          if (game.statusState === 'in') {
+            badgeColor = "bg-[#14532d] text-emerald-100 border border-emerald-400/60 font-bold";
+            liveIndicator = `<span class="live-pulse mr-1"></span>`;
+          } else if (game.statusState === 'post') {
+            badgeColor = "bg-[#14532d]/80 text-amber-200 border border-amber-300/40 font-extrabold";
+          }
+
+          const winProbBar = `
+            <div class="w-full bg-[#071910] h-1.5 rounded-full overflow-hidden flex mt-1.5 border border-amber-300/25">
+              <div class="bg-red-600 h-full transition-all duration-500" style="width: ${game.awayWinPct}%"></div>
+              <div class="bg-emerald-500 h-full transition-all duration-500" style="width: ${game.homeWinPct}%"></div>
+            </div>
+            <div class="flex justify-between text-[9px] text-sub mt-0.5 font-bold">
+              <span>${game.awayWinPct}%</span>
+              <span class="uppercase tracking-widest text-amber-200/80">Win Prob</span>
+              <span>${game.homeWinPct}%</span>
+            </div>
+          `;
+
+          statusHTML = `
+            <td class="py-3 px-3 text-center">
+              <div class="font-black text-main text-sm sm:text-base tracking-wide inline-block ${scoreChanged ? 'score-pop' : ''}">${game.awayScore} - ${game.homeScore}</div>
+              <div class="inline-flex items-center text-[10px] px-2 py-0.5 rounded-full ${badgeColor} mt-0.5 whitespace-nowrap">
+                ${liveIndicator}${game.statusDetail}
+              </div>
+              ${winProbBar}
+            </td>
+          `;
+        } else {
+          statusHTML = `
+            <td class="py-3 px-3 text-center text-sub">
+              <div class="text-xs font-semibold">🎁 Wrapped</div>
+              <div class="text-[10px] text-emerald-300 font-bold">1X Gift</div>
+            </td>
+          `;
+        }
+
+        let picksHTML = "";
+        visiblePlayers.forEach(player => {
+          const pick = item.picks[player];
+          const isSoloPick = pickCounts[pick] === 1;
+          const soloStarHTML = isSoloPick
+            ? `<span class="solo-star mr-1" title="Solo Reindeer pick">★</span>`
+            : "";
+          const splitColorClass = teamSideClass[pick] || "pick-neutral";
+          let cssClass = splitColorClass;
+          let statusIcon = "";
+
+          if (game) {
+            const isPickedTeamHome = checkTeamMatch(game.homeTeam, pick);
+            const isPickedTeamAway = checkTeamMatch(game.awayTeam, pick);
+
+            if (isPickedTeamHome || isPickedTeamAway) {
+              if (game.isTied) {
+                cssClass = splitColorClass;
+                statusIcon = `<i class="fa-solid fa-equals text-[8px] ml-1 opacity-80"></i>`;
+              } else if (game.leadingTeam && checkTeamMatch(game.leadingTeam, pick)) {
+                cssClass = "pick-leading";
+                statusIcon = game.statusState === 'post' ? `<i class="fa-solid fa-check ml-1 text-[10px]"></i>` : `<i class="fa-solid fa-caret-up ml-1 text-emerald-200"></i>`;
+                playerStats[player].week15Points += WEEK_MULTIPLIER;
+              } else if (game.losingTeam && checkTeamMatch(game.losingTeam, pick)) {
+                cssClass = "pick-losing";
+                statusIcon = game.statusState === 'post' ? `<i class="fa-solid fa-xmark ml-1 text-[10px]"></i>` : `<i class="fa-solid fa-caret-down ml-1 text-red-300"></i>`;
+              }
+            }
+          }
+
+          const soloTitlePrefix = isSoloPick ? "★ SOLO REINDEER PICK • " : "";
+          picksHTML += `
+            <td class="py-3 px-1.5 text-center">
+              <div class="py-1.5 px-1.5 ${cssClass} transition-all duration-300 flex items-center justify-center text-[11px] sm:text-xs whitespace-nowrap" title="${soloTitlePrefix}${player}: ${pick}">
+                ${soloStarHTML}<span>${pick}</span>${statusIcon}
+              </div>
+            </td>
+          `;
+        });
+
+        tr.innerHTML = matchupHTML + statusHTML + `<td class="py-3 px-2 text-center">${consensusHTML}</td>` + picksHTML;
+        tbody.appendChild(tr);
+      });
+
+      prevScoreSnapshot.games = nextGameSnapshot;
+      latestPlayerStats = playerStats;
+      renderLeaderboard(playerStats);
+      renderBadges(playerStats, loneWolfPicks);
+      if (leaderboardView === 'gamecast') renderGamecast(gameMap);
+    }
+
+    function renderLeaderboard(playerStats) {
+      const container = document.getElementById("leaderboard-body");
+      container.innerHTML = "";
+
+      const sortedPlayers = [...PLAYERS].sort((a, b) => {
+        const totalA = playerStats[a].priorWins + playerStats[a].week15Points;
+        const totalB = playerStats[b].priorWins + playerStats[b].week15Points;
+        return totalB - totalA || (playerStats[a].prevRank - playerStats[b].prevRank);
+      });
+
+      const lastPlayer = sortedPlayers[sortedPlayers.length - 1];
+      const lowestScore = playerStats[lastPlayer].priorWins + playerStats[lastPlayer].week15Points;
+
+      let currentRank = 1;
+      sortedPlayers.forEach((player, index) => {
+        const stats = playerStats[player];
+        const totalWins = stats.priorWins + stats.week15Points;
+
+        if (index > 0) {
+          const prevPlayer = sortedPlayers[index - 1];
+          const prevTotal = playerStats[prevPlayer].priorWins + playerStats[prevPlayer].week15Points;
+          if (totalWins < prevTotal) {
+            currentRank = index + 1;
+          }
+        }
+
+        const isLeader = currentRank === 1;
+        const wk15Changed = prevScoreSnapshot.playerWk15[player] !== undefined && prevScoreSnapshot.playerWk15[player] !== stats.week15Points;
+        const totalChanged = prevScoreSnapshot.playerTotals[player] !== undefined && prevScoreSnapshot.playerTotals[player] !== totalWins;
+        prevScoreSnapshot.playerWk15[player] = stats.week15Points;
+        prevScoreSnapshot.playerTotals[player] = totalWins;
+
+        let rankBadge = `<span class="text-xs font-bold text-sub">#${currentRank}</span>`;
+        if (isLeader) {
+          rankBadge = `<span class="btn-evergreen sparkle-shimmer text-[10px] sm:text-xs font-black px-2 py-0.5 rounded-full shadow-sm inline-flex items-center gap-1 whitespace-nowrap">1ST 🎄<span class="sparkle-dot">✦</span></span>`;
+        } else if (currentRank === 2) {
+          rankBadge = `<span class="bg-[#7f1d1d] text-amber-100 border border-amber-300/40 text-[10px] sm:text-xs font-black px-2 py-0.5 rounded-full inline-block whitespace-nowrap">2ND 🎁</span>`;
+        } else if (currentRank === 3) {
+          rankBadge = `<span class="bg-[#14532d] text-emerald-100 border border-emerald-400/40 text-[10px] sm:text-xs font-black px-2 py-0.5 rounded-full inline-block whitespace-nowrap">3RD</span>`;
+        } else if (totalWins === lowestScore) {
+          rankBadge = `<span class="bg-[#7f1d1d]/80 text-red-200 border border-red-400/50 text-[9px] sm:text-[10px] font-black px-1.5 py-0.5 rounded-full inline-block whitespace-nowrap" title="Naughty List">COAL</span>`;
+        }
+
+        const tr = document.createElement("tr");
+        // 3 & 8. Subtle sparkle + pulsing glow on current #1 player
+        tr.className = isLeader
+          ? "leader-glow-row sparkle-shimmer transition-colors"
+          : "hover:bg-white/5 transition-colors";
+        tr.innerHTML = `
+          <td class="py-3 px-2.5 sm:px-4 text-center sticky-col">${rankBadge}</td>
+          <td class="py-3 px-2.5 sm:px-5 text-main">
+            <div class="text-xs sm:text-sm font-black text-main leading-tight">${formatLeaderboardLabel(player)}${isLeader ? '<span class="sparkle-dot">✨</span>' : ''}</div>
+          </td>
+          <td class="py-3 px-2 sm:px-4 text-center text-emerald-300 font-extrabold text-sm sm:text-base whitespace-nowrap ${wk15Changed ? 'score-pop' : ''}">+${stats.week15Points}</td>
+          <td class="py-3 px-2 sm:px-4 text-center font-black text-amber-300 text-sm sm:text-lg whitespace-nowrap ${totalChanged ? 'score-pop' : ''}">${totalWins}</td>
+          <td class="py-3 px-2 sm:px-4 text-center text-sub text-xs sm:text-sm whitespace-nowrap">${stats.priorWins}</td>
+        `;
+        container.appendChild(tr);
+      });
+
+      renderBarRace(playerStats);
+      renderScoutReport();
+      renderScoutStreaks();
+    }
+
+    const DOUBLE_WEEKS = new Set([6, 11]);
+
+    function getAdjustedPeakWeek(player) {
+      const w1To14 = WEEKLY_WINS_BY_PLAYER[player] || [];
+      const w15Pts = latestPlayerStats?.[player]?.week15Points ?? 0;
+      const allWeeks = [...w1To14, w15Pts];
+      let best = { week: 1, norm: -1, raw: 0, isDouble: false };
+      allWeeks.forEach((rawWins, idx) => {
+        const wk = idx + 1;
+        const isDouble = DOUBLE_WEEKS.has(wk);
+        const norm = isDouble ? rawWins / 2 : rawWins;
+        if (norm > best.norm) {
+          best = { week: wk, norm, raw: rawWins, isDouble };
+        }
+      });
+      return best.isDouble
+        ? `W${best.week} (${best.norm.toFixed(1)}/slate)`
+        : `W${best.week} (${best.raw})`;
+    }
+
+    function renderScoutStreaks() {
+      const grid = document.getElementById("scout-streaks-grid");
+      if (!grid) return;
+      grid.innerHTML = PLAYERS.map(p => {
+        const s = SHEET_STREAK_DATA?.[p] || {};
+        const isWinStreak = (s.streak || "").startsWith("W");
+        const streakColor = isWinStreak ? "text-emerald-300" : "text-red-300";
+        const adjPeak = getAdjustedPeakWeek(p);
+        return `
+          <div class="bg-[#0b1f15]/90 border border-amber-300/20 rounded-xl p-3 space-y-1">
+            <div class="font-black text-xs text-main">${formatLeaderboardLabel(p)}</div>
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="text-sub">Streak</span>
+              <span class="font-black ${streakColor}">${s.streak || "—"}</span>
+            </div>
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="text-sub">Most correct picks in a row</span>
+              <span class="font-bold text-amber-300">${s.bestRun ?? "—"} <span class="text-[10px] text-sub font-semibold">(${s.bestRunSpan || ""})</span></span>
+            </div>
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="text-sub">Most correct picks</span>
+              <span class="font-bold text-main">${adjPeak}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderBadges(playerStats, loneWolfPicks) {
+      const container = document.getElementById("badges-container");
+      container.innerHTML = "";
+
+      const sortedBySeason = [...PLAYERS].sort((a, b) => (playerStats[b].priorWins + playerStats[b].week15Points) - (playerStats[a].priorWins + playerStats[a].week15Points));
+      const seasonLeader = sortedBySeason[0];
+      const seasonLeaderScore = playerStats[seasonLeader].priorWins + playerStats[seasonLeader].week15Points;
+
+      const sortedByWeek15 = [...PLAYERS].sort((a, b) => playerStats[b].week15Points - playerStats[a].week15Points);
+      const week15Leader = sortedByWeek15[0];
+      const week15LeaderScore = playerStats[week15Leader].week15Points;
+
+      container.innerHTML += `
+        <div class="bg-[#0b2317] border border-emerald-500/35 leader-glow-card sparkle-shimmer rounded-xl p-3.5 flex items-center space-x-3 shadow-md">
+          <div class="text-2xl sm:text-3xl">🎄</div>
+          <div>
+            <div class="text-xs text-emerald-200 font-semibold">Head Elf (Overall Leader) <span class="sparkle-dot">✦</span></div>
+            <div class="text-sm sm:text-base font-extrabold text-main">${seasonLeader} (${seasonLeaderScore} Wins)</div>
+          </div>
+        </div>
+      `;
+
+      container.innerHTML += `
+        <div class="bg-[#340d12] border border-red-400/35 rounded-xl p-3.5 flex items-center space-x-3 shadow-md">
+          <div class="text-2xl sm:text-3xl">🎁</div>
+          <div>
+            <div class="text-xs text-red-200 font-semibold">Week 15 Top Gift-Getter (1X)</div>
+            <div class="text-sm sm:text-base font-extrabold text-main">${week15Leader} (+${week15LeaderScore} Pts)</div>
+          </div>
+        </div>
+      `;
+
+      const loneWolfText = loneWolfPicks.length > 0
+        ? loneWolfPicks.map(lw => `<b>${lw.player}</b> (${lw.pick})`).join(", ")
+        : "None this week";
+
+      container.innerHTML += `
+        <div class="bg-[#1b1f14] border border-amber-300/35 rounded-xl p-3.5 flex items-center space-x-3 shadow-md">
+          <div class="text-2xl sm:text-3xl">⭐</div>
+          <div>
+            <div class="text-xs text-amber-200 font-semibold">Solo Reindeer Picks</div>
+            <div class="text-xs font-medium text-main mt-0.5">${loneWolfText}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    initFilterButtons();
+    fetchNFLScores();
+
+    /* PWA Manifest, Install & Service Worker */
+    (function initPWA() {
+      const iconSvg = encodeURIComponent(
+        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'><rect width='128' height='128' rx='28' fill='#0d261a'/><text x='50%' y='56%' dominant-baseline='middle' text-anchor='middle' font-size='72'>🎄</text></svg>"
+      );
+      const manifestData = {
+        name: "NFL Pick'em – Christmas Edition",
+        short_name: "Santa's Pick'em",
+        description: "Santa's Workshop NFL Pick'em Tracker with live scores, clutch performers & family banter.",
+        start_url: "./",
+        scope: "./",
+        display: "standalone",
+        background_color: "#071910",
+        theme_color: "#0d261a",
+        icons: [
+          { src: `data:image/svg+xml,${iconSvg}`, sizes: "128x128 192x192 512x512", type: "image/svg+xml", purpose: "any maskable" }
+        ]
+      };
+      try {
+        const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: "application/manifest+json" });
+        const link = document.getElementById("pwa-manifest-link");
+        if (link) link.href = URL.createObjectURL(manifestBlob);
+      } catch (_) {}
+
+      let deferredPrompt = null;
+      const installBtn = document.getElementById("pwa-install-btn");
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (installBtn && !isStandalone) installBtn.classList.remove("hidden");
+      });
+      window.installPWA = async function () {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        if (installBtn) installBtn.classList.add("hidden");
+      };
+      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+        const swCode = `
+          const CACHE_NAME = 'santas-pickem-v1';
+          self.addEventListener('install', (e) => {
+            e.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(['./']).catch(() => {})));
+            self.skipWaiting();
+          });
+          self.addEventListener('fetch', (e) => {
+            if (e.request.method !== 'GET') return;
+            e.respondWith(
+              fetch(e.request).then((res) => {
+                const clone = res.clone();
+                caches.open(CACHE_NAME).then((cache) => cache.put(e.request, clone).catch(() => {}));
+                return res;
+              }).catch(() => caches.match(e.request))
+            );
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: "application/javascript" });
+        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+      }
+    })();
+
+    const CSV_CLUTCH_BASELINE = {
+      w1_15: {"Dad": {"w": 78, "l": 43, "games": 121}, "Mom": {"w": 80, "l": 41, "games": 121}, "Hunter": {"w": 54, "l": 67, "games": 121}, "Abby": {"w": 77, "l": 44, "games": 121}, "Adam": {"w": 68, "l": 53, "games": 121}, "Hayden": {"w": 72, "l": 49, "games": 121}, "V": {"w": 79, "l": 42, "games": 121}},
+      w15: {"Dad": {"w": 6, "l": 4, "games": 10}, "Mom": {"w": 5, "l": 5, "games": 10}, "Hunter": {"w": 4, "l": 6, "games": 10}, "Abby": {"w": 4, "l": 6, "games": 10}, "Adam": {"w": 5, "l": 5, "games": 10}, "Hayden": {"w": 7, "l": 3, "games": 10}, "V": {"w": 5, "l": 5, "games": 10}}
+    };
+
+    function computeClutchPerformers(gameMap) {
+      const liveCloseGames = [];
+      PICKS_DATA.forEach(item => {
+        const g = gameMap?.[item.home.toLowerCase()] || gameMap?.[item.away.toLowerCase()];
+        if (!g || (g.statusState !== 'in' && g.statusState !== 'post')) return;
+        const margin = Math.abs((g.awayScore ?? 0) - (g.homeScore ?? 0));
+        if (margin <= 7 && !g.isTied && g.leadingTeam) liveCloseGames.push({ item, g, margin });
+      });
+      const useLiveW15 = liveCloseGames.length > 0;
+      const rows = PLAYERS.map(p => {
+        const base1_15 = CSV_CLUTCH_BASELINE.w1_15[p] || { w: 0, l: 0, games: 0 };
+        const base15 = CSV_CLUTCH_BASELINE.w15[p] || { w: 0, l: 0, games: 0 };
+        let w15 = base15.w, l15 = base15.l, g15 = base15.games;
+        if (useLiveW15) {
+          w15 = 0; l15 = 0; g15 = liveCloseGames.length;
+          liveCloseGames.forEach(({ item, g }) => {
+            if (checkTeamMatch(g.leadingTeam, item.picks[p])) w15 += 1;
+            else l15 += 1;
+          });
+        }
+        const pct15 = g15 > 0 ? Math.round((w15 / g15) * 100) : 0;
+        const pctSeason = base1_15.games > 0 ? Math.round((base1_15.w / base1_15.games) * 100) : 0;
+        return { player: p, w15, l15, g15, pct15, wSeason: base1_15.w, lSeason: base1_15.l, gSeason: base1_15.games, pctSeason };
+      });
+      rows.sort((a, b) => (b.pctSeason - a.pctSeason) || (b.pct15 - a.pct15) || (b.wSeason - a.wSeason));
+      return { rows, useLiveW15, liveCloseCount: liveCloseGames.length };
+    }
+
+    function renderClutchPerformers(gameMap = latestGameMap) {
+      const { rows, useLiveW15, liveCloseCount } = computeClutchPerformers(gameMap || {});
+      const scoutGrid = document.getElementById("scout-clutch-grid");
+      const scoutBadge = document.getElementById("scout-clutch-badge");
+      if (scoutBadge) scoutBadge.innerText = useLiveW15 ? `Live W15 (${liveCloseCount} games) + CSV W1–15` : `CSV W1–W15 + W15`;
+      if (!scoutGrid) return;
+      scoutGrid.innerHTML = rows.map((r, idx) => {
+        const crown = idx === 0 ? "👑 " : (idx === 1 ? "🎄 " : "");
+        const borderCls = idx === 0 ? "border-emerald-400/60 bg-[#14532d]/35" : "border-amber-300/20 bg-[#071910]/75";
+        return `<div class="rounded-xl border ${borderCls} p-3 flex flex-col gap-1.5"><div class="flex items-center justify-between gap-1"><span class="text-xs font-black text-main truncate">${crown}${r.player}</span><span class="text-[10px] font-extrabold text-amber-300">${r.pctSeason}%</span></div><div class="flex items-center justify-between text-[11px]"><span class="text-sub">W1–15</span><span class="font-bold text-emerald-300">${r.wSeason}-${r.lSeason}</span></div><div class="flex items-center justify-between text-[11px]"><span class="text-sub">${useLiveW15 ? 'Live W15' : 'CSV W15'}</span><span class="font-bold text-amber-200">${r.w15}-${r.l15} (${r.pct15}%)</span></div></div>`;
+      }).join("");
+    }
+
+    renderClutchPerformers({});
+    
+    function renderGamecast(gameMap = latestGameMap) {
+      const grid = document.getElementById("gamecast-grid");
+      const badge = document.getElementById("gamecast-count-badge");
+      if (!grid) return;
+
+      const ordered = PICKS_DATA
+        .map((item, idx) => {
+          const game = gameMap?.[item.home.toLowerCase()] || gameMap?.[item.away.toLowerCase()] || null;
+          const sortTime = game && Number.isFinite(game.startTime) ? game.startTime : Number.MAX_SAFE_INTEGER;
+          return { item, game, idx, sortTime };
+        })
+        .sort((a, b) => (a.sortTime - b.sortTime) || (a.idx - b.idx));
+
+      const liveCount = ordered.filter(o => o.game?.statusState === "in").length;
+      const finalCount = ordered.filter(o => o.game?.statusState === "post").length;
+      if (badge) badge.innerText = `${ordered.length} GAMES • ${liveCount} LIVE • ${finalCount} FINAL`;
+
+      grid.innerHTML = ordered.map(({ item, game }) => {
+        const awayScore = game ? game.awayScore : 0;
+        const homeScore = game ? game.homeScore : 0;
+        const awayPct = game ? game.awayWinPct : 50;
+        const homePct = game ? game.homeWinPct : 50;
+        const statusText = game ? game.statusDetail : "Wrapped";
+        const isLive = game?.statusState === "in";
+        const isFinal = game?.statusState === "post";
+        const statusCls = isLive
+          ? "bg-[#14532d] text-emerald-200 border-emerald-400/60"
+          : (isFinal ? "bg-[#7f1d1d]/80 text-amber-200 border-amber-300/40" : "bg-[#071910] text-sub border-amber-300/20");
+
+        const pickChips = PLAYERS.map(p => {
+          const pick = item.picks[p];
+          let cls = "bg-[#071910] text-main border-amber-300/20";
+          if (game && !game.isTied && game.leadingTeam) {
+            cls = checkTeamMatch(game.leadingTeam, pick)
+              ? "bg-[#14532d]/80 text-emerald-100 border-emerald-400/50"
+              : "bg-[#7f1d1d]/60 text-red-200 border-red-400/40 line-through";
+          }
+          return `<span class="text-[10px] font-bold px-2 py-0.5 rounded border ${cls}">${p}: ${pick}</span>`;
+        }).join("");
+
+        return `
+          <div class="bg-[#0b1f15]/95 border border-amber-300/25 rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full border ${statusCls}">
+                ${isLive ? '<span class="live-pulse mr-1"></span>' : ''}${statusText}
+              </span>
+              <span class="text-[10px] text-sub font-bold">1X Gift</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 text-sm font-black">
+              <div class="flex items-center gap-1.5 min-w-0">
+                ${game?.awayLogo ? `<img src="${game.awayLogo}" class="w-5 h-5 object-contain shrink-0" alt="">` : ''}
+                <span class="truncate">${item.away}</span>
+              </div>
+              <span class="text-base text-amber-300 shrink-0">${awayScore}</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 text-sm font-black">
+              <div class="flex items-center gap-1.5 min-w-0">
+                ${game?.homeLogo ? `<img src="${game.homeLogo}" class="w-5 h-5 object-contain shrink-0" alt="">` : ''}
+                <span class="truncate">${item.home}</span>
+              </div>
+              <span class="text-base text-amber-300 shrink-0">${homeScore}</span>
+            </div>
+            <div class="w-full bg-[#071910] h-1.5 rounded-full overflow-hidden flex border border-amber-300/20">
+              <div class="bg-red-600 h-full" style="width:${awayPct}%"></div>
+              <div class="bg-emerald-500 h-full" style="width:${homePct}%"></div>
+            </div>
+            <div class="flex flex-wrap gap-1 pt-0.5">${pickChips}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    setInterval(fetchNFLScores, 30000);
+  </script>
+
+  <!-- Floating Family Chat Drawer (Option 3: Drop-in Embed) -->
+  <div id="workshop-chat-widget" class="fixed bottom-4 right-4 z-50 flex flex-col items-end gap-2">
+    <!-- Collapsible Chat Panel -->
+    <div id="chat-drawer" class="hidden w-[calc(100vw-2rem)] sm:w-[340px] h-[440px] max-h-[72vh] rounded-2xl overflow-hidden border border-amber-300/40 bg-[#0b1f15]/95 shadow-2xl flex flex-col backdrop-blur-md">
+      <div class="px-3.5 py-2.5 bg-gradient-to-r from-[#14532d] to-[#7f1d1d] border-b border-amber-300/30 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-base">💬</span>
+          <div>
+            <div class="text-xs font-black text-white uppercase tracking-wider leading-tight">Brockbank Banter</div>
+            <div class="text-[10px] text-amber-200/90 leading-tight">Live Family Chat</div>
+          </div>
+        </div>
+        <button type="button" onclick="toggleChatDrawer()" class="w-7 h-7 rounded-lg bg-black/25 hover:bg-black/45 text-white flex items-center justify-center text-xs cursor-pointer" aria-label="Close chat">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Embed Container -->
+      <div id="chat-embed-container" class="flex-1 w-full bg-[#071910] relative overflow-hidden">
+        <iframe src="https://www3.cbox.ws/box/?boxid=3563133&boxtag=IpWkaY" width="100%" height="100%" allowtransparency="yes" allow="autoplay" frameborder="0" marginheight="0" marginwidth="0" scrolling="auto" style="width:100%; height:100%; border:0;"></iframe>
+      </div>
+    </div>
+
+    <!-- Toggle Button -->
+    <button
+      type="button"
+      id="chat-toggle-btn"
+      onclick="toggleChatDrawer()"
+      class="flex items-center gap-2 px-4 py-2.5 rounded-full btn-crimson border border-amber-300/50 shadow-xl font-extrabold text-xs sm:text-sm cursor-pointer active:scale-95 transition-transform"
+    >
+      <span id="chat-toggle-icon">💬</span>
+      <span>Elf Chat</span>
+    </button>
+  </div>
+
+  <script>
+    function toggleChatDrawer() {
+      const drawer = document.getElementById("chat-drawer");
+      const icon = document.getElementById("chat-toggle-icon");
+      if (!drawer) return;
+      const isHidden = drawer.classList.contains("hidden");
+      if (isHidden) {
+        drawer.classList.remove("hidden");
+        if (icon) icon.innerText = "✖️";
+      } else {
+        drawer.classList.add("hidden");
+        if (icon) icon.innerText = "💬";
+      }
+    }
+  </script>
+
+</body>
+</html>
