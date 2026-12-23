@@ -1,11 +1,25 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>🎄 NFL Pick'em Tracker - Santa's Workshop Edition (Week 15) 🎁</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
+	<meta http-equiv="content-type" content="text/html; charset=utf-8"/>
+	<title></title>
+	<meta name="generator" content="LibreOffice 26.8.2.2 (Linux)"/>
+	<meta name="created" content="00:00:00"/>
+	<meta name="changed" content="00:00:00"/>
+	<style type="text/css">
+		@page { size: 8.27in 11.69in; margin: 0.79in }
+		p { margin-bottom: 0.1in; line-height: 115%; background: transparent }
+		pre { font-size: 10pt; font-family: "Liberation Mono", monospace; background: transparent }
+	</style>
+</head>
+<body lang="en-US" link="#000080" vlink="#800000" dir="ltr"><pre>&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+  &lt;title&gt;🎄 NFL Pick'em Tracker - Santa's Workshop Edition (Week 15) 🎁&lt;/title&gt;
+  &lt;script src=&quot;https://cdn.tailwindcss.com&quot;&gt;&lt;/script&gt;
+  &lt;script&gt;
     tailwind.config = {
       darkMode: 'class',
       theme: {
@@ -17,10 +31,11 @@
         }
       }
     }
-  </script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+  &lt;/script&gt;
+  &lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css&quot;&gt;
+  &lt;script src=&quot;https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js&quot;&gt;&lt;/script&gt;
+  &lt;style&gt;
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap');
 
     body {
       font-family: 'Inter', sans-serif;
@@ -33,6 +48,19 @@
       color: #f8f4ec;
       min-height: 100vh;
       -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    /* ===== SNOW ===== */
+    #snow-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.55;
     }
 
     .xmas-title {
@@ -179,6 +207,12 @@
       100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
     }
 
+    /* Live game glow */
+    .live-glow {
+      box-shadow: 0 0 0 1px rgba(74, 222, 128, 0.45), 0 0 18px rgba(34, 197, 94, 0.25);
+      border-color: rgba(74, 222, 128, 0.5) !important;
+    }
+
     .race-lane {
       transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -192,470 +226,560 @@
       -webkit-overflow-scrolling: touch;
     }
 
+    /* Mobile sticky filter */
+    @media (max-width: 768px) {
+      #filter-buttons-wrapper {
+        position: sticky;
+        bottom: 0;
+        z-index: 40;
+        background: linear-gradient(to top, rgba(7,25,16,0.97), rgba(7,25,16,0.92));
+        backdrop-filter: blur(12px);
+        padding: 10px 12px 14px;
+        border-top: 1px solid rgba(217, 179, 108, 0.25);
+        margin: 0 -1rem;
+      }
+    }
+
+    /* Rank change arrows */
+    .rank-up { color: #4ade80; }
+    .rank-down { color: #f87171; }
+
+    /* Loading skeleton */
+    .skeleton {
+      background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.09) 50%, rgba(255,255,255,0.04) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite;
+      border-radius: 0.5rem;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
     ::-webkit-scrollbar { height: 6px; width: 6px; }
     ::-webkit-scrollbar-track { background: #0c2217; }
     ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #166534, #991b1b); border-radius: 3px; }
-  </style>
-</head>
-<body class="min-h-screen pb-12">
 
-  <!-- Header -->
-  <header class="bg-header border-b sticky top-0 z-50 shadow-lg transition-colors">
-    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap justify-between items-center gap-4">
-      <div class="flex items-center space-x-3">
-        <div class="p-2.5 rounded-xl shadow-md border border-amber-300/40 flex items-center justify-center bg-[#14532d] text-2xl shrink-0">
+    /* Mobile card styles */
+    .mobile-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .mobile-card:active {
+      transform: scale(0.985);
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body class=&quot;min-h-screen pb-20 md:pb-12 relative&quot;&gt;
+
+  &lt;!-- Snow Canvas --&gt;
+  &lt;canvas id=&quot;snow-canvas&quot;&gt;&lt;/canvas&gt;
+
+  &lt;!-- Header --&gt;
+  &lt;header class=&quot;bg-header border-b sticky top-0 z-50 shadow-lg transition-colors relative&quot; style=&quot;z-index:50&quot;&gt;
+    &lt;div class=&quot;max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap justify-between items-center gap-4&quot;&gt;
+      &lt;div class=&quot;flex items-center space-x-3&quot;&gt;
+        &lt;div class=&quot;p-2.5 rounded-xl shadow-md border border-amber-300/40 flex items-center justify-center bg-[#14532d] text-2xl shrink-0&quot;&gt;
           🎄
-        </div>
-        <div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-lg sm:text-2xl font-black tracking-tight text-main flex items-center gap-2 xmas-title">
-              NFL Pick'em Tracker <span class="xmas-wordmark text-base sm:text-xl uppercase px-1">Christmas Edition</span> 🎁
-            </h1>
-            <span class="text-[10px] sm:text-xs font-black btn-crimson px-2.5 py-0.5 rounded-full shadow-sm uppercase tracking-wider flex items-center gap-1.5">
-              <span class="w-1.5 h-1.5 rounded-full bg-amber-300 animate-ping"></span> 🎄 WEEK 15 • SANTA'S SLEIGH SLATE (1X) 🎁
-            </span>
-          </div>
-          <p class="text-[11px] sm:text-xs text-sub font-medium">
-            🎄 Deep Pine & Velvet Crimson • Naughty or Nice Picks • Standard 1X Gift-Wrapped Scoring 🎁
-          </p>
-        </div>
-      </div>
+        &lt;/div&gt;
+        &lt;div&gt;
+          &lt;div class=&quot;flex items-center gap-2 flex-wrap&quot;&gt;
+            &lt;h1 class=&quot;text-lg sm:text-2xl font-black tracking-tight text-main flex items-center gap-2 xmas-title&quot;&gt;
+              NFL Pick'em Tracker &lt;span class=&quot;xmas-wordmark text-base sm:text-xl uppercase px-1&quot;&gt;Christmas Edition&lt;/span&gt; 🎁
+            &lt;/h1&gt;
+            &lt;span class=&quot;text-[10px] sm:text-xs font-black btn-crimson px-2.5 py-0.5 rounded-full shadow-sm uppercase tracking-wider flex items-center gap-1.5&quot;&gt;
+              &lt;span class=&quot;w-1.5 h-1.5 rounded-full bg-amber-300 animate-ping&quot;&gt;&lt;/span&gt; 🎄 WEEK 15 • SANTA'S SLEIGH SLATE (1X) 🎁
+            &lt;/span&gt;
+          &lt;/div&gt;
+          &lt;p class=&quot;text-[11px] sm:text-xs text-sub font-medium&quot;&gt;
+            🎄 Deep Pine &amp; Velvet Crimson • Naughty or Nice Picks • Standard 1X Gift-Wrapped Scoring 🎁
+          &lt;/p&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
 
-      <!-- Top Right HUD -->
-      <div class="flex items-center flex-wrap gap-2.5 sm:gap-3">
-        <div class="hidden md:flex flex-col items-end bg-[#0a2216]/90 border border-amber-300/25 rounded-xl px-3 py-1.5">
-          <div class="flex items-center gap-1.5">
-            <span class="xmas-tag text-[9px] font-black uppercase px-1.5 py-0.5 rounded tracking-wider">🎁 SLEIGH • WK 15</span>
-            <span id="wanted-stars" class="text-xs tracking-widest" title="Christmas Cheer Meter">🎄🎄🎄🎄🎄</span>
-          </div>
-          <div class="text-[10px] text-sub font-semibold mt-0.5">
-            WORKSHOP: <span class="text-amber-300 font-bold">NORTH POLE HQ</span> • <span id="last-updated" class="text-main font-bold">Checking Chimney...</span>
-          </div>
-        </div>
+      &lt;div class=&quot;flex items-center flex-wrap gap-2.5 sm:gap-3&quot;&gt;
+        &lt;div class=&quot;hidden md:flex flex-col items-end bg-[#0a2216]/90 border border-amber-300/25 rounded-xl px-3 py-1.5&quot;&gt;
+          &lt;div class=&quot;flex items-center gap-1.5&quot;&gt;
+            &lt;span class=&quot;xmas-tag text-[9px] font-black uppercase px-1.5 py-0.5 rounded tracking-wider&quot;&gt;🎁 SLEIGH • WK 15&lt;/span&gt;
+            &lt;span id=&quot;wanted-stars&quot; class=&quot;text-xs tracking-widest&quot; title=&quot;Christmas Cheer Meter&quot;&gt;🎄🎄🎄🎄🎄&lt;/span&gt;
+          &lt;/div&gt;
+          &lt;div class=&quot;text-[10px] text-sub font-semibold mt-0.5&quot;&gt;
+            WORKSHOP: &lt;span class=&quot;text-amber-300 font-bold&quot;&gt;NORTH POLE HQ&lt;/span&gt; • &lt;span id=&quot;last-updated&quot; class=&quot;text-main font-bold&quot;&gt;Checking Chimney...&lt;/span&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
 
-        <button id="refresh-btn" onclick="fetchNFLScores()" class="flex items-center space-x-2 btn-evergreen font-extrabold px-4 py-2.5 rounded-xl text-sm transition-all active:scale-95 shadow-md min-h-[40px] touch-manipulation cursor-pointer">
-          <i id="refresh-icon" class="fa-solid fa-arrows-rotate text-xs"></i>
-          <span class="hidden xs:inline">🎁 Sync Scores</span>
-        </button>
-      </div>
-    </div>
-  </header>
+        &lt;button id=&quot;refresh-btn&quot; onclick=&quot;fetchNFLScores()&quot; class=&quot;flex items-center space-x-2 btn-evergreen font-extrabold px-4 py-2.5 rounded-xl text-sm transition-all active:scale-95 shadow-md min-h-[40px] touch-manipulation cursor-pointer&quot;&gt;
+          &lt;i id=&quot;refresh-icon&quot; class=&quot;fa-solid fa-arrows-rotate text-xs&quot;&gt;&lt;/i&gt;
+          &lt;span class=&quot;hidden xs:inline&quot;&gt;🎁 Sync Scores&lt;/span&gt;
+        &lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/header&gt;
 
-  <!-- Christmas Banner -->
-  <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 mt-6">
-    <div class="relative rounded-2xl overflow-hidden shadow-xl bg-gradient-to-r from-[#0e3420] via-[#1b2b1d] to-[#4c1015] border border-amber-300/30 p-5 sm:p-8 text-main">
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 relative z-10">
-        <div class="max-w-3xl">
-          <div class="inline-flex items-center gap-2 bg-[#14532d]/80 text-emerald-100 border border-emerald-400/40 text-xs font-extrabold px-3 py-1 rounded-full mb-3 uppercase tracking-wider">
+  &lt;!-- Christmas Banner --&gt;
+  &lt;div class=&quot;max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 mt-6 relative&quot; style=&quot;z-index:10&quot;&gt;
+    &lt;div class=&quot;relative rounded-2xl overflow-hidden shadow-xl bg-gradient-to-r from-[#0e3420] via-[#1b2b1d] to-[#4c1015] border border-amber-300/30 p-5 sm:p-8 text-main&quot;&gt;
+      &lt;div class=&quot;flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 relative z-10&quot;&gt;
+        &lt;div class=&quot;max-w-3xl&quot;&gt;
+          &lt;div class=&quot;inline-flex items-center gap-2 bg-[#14532d]/80 text-emerald-100 border border-emerald-400/40 text-xs font-extrabold px-3 py-1 rounded-full mb-3 uppercase tracking-wider&quot;&gt;
             🎄 Santa's Workshop Dispatch • Week 15 (1X Points) 🎁
-          </div>
-          <h2 class="text-xl sm:text-4xl font-black tracking-tight text-main mb-2 xmas-title flex items-center gap-3 flex-wrap">
-            <span>🎄 Week 15 Holiday Slate 🎁</span>
-            <span id="banner-stars" class="text-lg sm:text-2xl tracking-widest">🎄🎄🎄🎄🎄</span>
-          </h2>
-          <p class="text-xs sm:text-sm text-sub leading-relaxed mb-4">
-            Deck the halls and lock your picks under the tree! 12 gift-wrapped matchups in Week 15 with standard <strong>1X scoring</strong>. Standings roll forward from Week 14—every winning pick puts <strong>+1 present under the tree 🎁</strong>, and lone wolf upsets earn a golden <strong>★ Solo Reindeer</strong> badge. Stay off the naughty list!
-          </p>
-          <div class="flex flex-wrap gap-2 sm:gap-3">
-            <span class="bg-[#14532d]/85 border border-emerald-400/40 text-[11px] sm:text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1.5 text-emerald-100">
-              🎄 Evergreen & Crimson Theme
-            </span>
-            <span class="btn-crimson text-[11px] sm:text-xs font-extrabold px-3 py-1.5 rounded-lg flex items-center gap-1.5">
+          &lt;/div&gt;
+          &lt;h2 class=&quot;text-xl sm:text-4xl font-black tracking-tight text-main mb-2 xmas-title flex items-center gap-3 flex-wrap&quot;&gt;
+            &lt;span&gt;🎄 Week 15 Holiday Slate 🎁&lt;/span&gt;
+            &lt;span id=&quot;banner-stars&quot; class=&quot;text-lg sm:text-2xl tracking-widest&quot;&gt;🎄🎄🎄🎄🎄&lt;/span&gt;
+          &lt;/h2&gt;
+          &lt;p class=&quot;text-xs sm:text-sm text-sub leading-relaxed mb-4&quot;&gt;
+            Deck the halls and lock your picks under the tree! 12 gift-wrapped matchups in Week 15 with standard &lt;strong&gt;1X scoring&lt;/strong&gt;. Standings roll forward from Week 14—every winning pick puts &lt;strong&gt;+1 present under the tree 🎁&lt;/strong&gt;, and lone wolf upsets earn a golden &lt;strong&gt;★ Solo Reindeer&lt;/strong&gt; badge. Stay off the naughty list!
+          &lt;/p&gt;
+          &lt;div class=&quot;flex flex-wrap gap-2 sm:gap-3&quot;&gt;
+            &lt;span class=&quot;bg-[#14532d]/85 border border-emerald-400/40 text-[11px] sm:text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1.5 text-emerald-100&quot;&gt;
+              🎄 Evergreen &amp; Crimson Theme
+            &lt;/span&gt;
+            &lt;span class=&quot;btn-crimson text-[11px] sm:text-xs font-extrabold px-3 py-1.5 rounded-lg flex items-center gap-1.5&quot;&gt;
               🎁 Standard 1X Scoring
-            </span>
-            <span class="bg-[#7f1d1d]/65 border border-amber-300/35 text-[11px] sm:text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1.5 text-amber-100">
+            &lt;/span&gt;
+            &lt;span class=&quot;bg-[#7f1d1d]/65 border border-amber-300/35 text-[11px] sm:text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1.5 text-amber-100&quot;&gt;
               🎅 Naughty or Nice Standings
-            </span>
-          </div>
-        </div>
+            &lt;/span&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
 
-        <!-- Compact Slate Status Summary Card -->
-        <div class="bg-[#0b1f15]/90 border border-amber-300/30 rounded-2xl p-4 w-full lg:w-80 shrink-0 flex flex-col justify-between gap-2.5 shadow-lg">
-          <div class="flex items-center justify-between text-[10px] font-black uppercase tracking-wider text-emerald-300">
-            <span class="flex items-center gap-1.5">
-              <span id="status-live-dot" class="w-2 h-2 rounded-full bg-red-400 inline-block"></span>
+        &lt;div class=&quot;bg-[#0b1f15]/90 border border-amber-300/30 rounded-2xl p-4 w-full lg:w-80 shrink-0 flex flex-col justify-between gap-2.5 shadow-lg&quot;&gt;
+          &lt;div class=&quot;flex items-center justify-between text-[10px] font-black uppercase tracking-wider text-emerald-300&quot;&gt;
+            &lt;span class=&quot;flex items-center gap-1.5&quot;&gt;
+              &lt;span id=&quot;status-live-dot&quot; class=&quot;w-2 h-2 rounded-full bg-red-400 inline-block&quot;&gt;&lt;/span&gt;
               🎁 NORTH POLE RADAR
-            </span>
-            <span id="slate-mode-badge" class="text-amber-300">PRE-GAME</span>
-          </div>
-          <div id="hud-ticker" class="text-xs font-extrabold text-main">
+            &lt;/span&gt;
+            &lt;span id=&quot;slate-mode-badge&quot; class=&quot;text-amber-300&quot;&gt;PRE-GAME&lt;/span&gt;
+          &lt;/div&gt;
+          &lt;div id=&quot;hud-ticker&quot; class=&quot;text-xs font-extrabold text-main&quot;&gt;
             🎄 SLATE: 0 Live • 0 Final • 12 Under the Tree
-          </div>
-          <div id="hud-subticker" class="text-[11px] text-sub leading-snug">
+          &lt;/div&gt;
+          &lt;div id=&quot;hud-subticker&quot; class=&quot;text-[11px] text-sub leading-snug&quot;&gt;
             Next kickoff: Sun 1:00 PM • Reindeer polling every 30s 🎁
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
 
-  <main class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 mt-6 space-y-8">
+  &lt;main class=&quot;max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 mt-6 space-y-8 relative&quot; style=&quot;z-index:10&quot;&gt;
 
-    <!-- Leaderboard Section -->
-    <section class="bg-card rounded-2xl border p-4 sm:p-6 transition-colors relative overflow-hidden">
-      <div class="flex flex-wrap items-center justify-between gap-4 mb-5 border-b pb-4 divide-custom relative z-10">
-        <div>
-          <h2 id="leaderboard-title" class="text-base sm:text-xl font-bold text-main flex items-center gap-2 xmas-title">
+    &lt;!-- Leaderboard Section --&gt;
+    &lt;section class=&quot;bg-card rounded-2xl border p-4 sm:p-6 transition-colors relative overflow-hidden&quot;&gt;
+      &lt;div class=&quot;flex flex-wrap items-center justify-between gap-4 mb-5 border-b pb-4 divide-custom relative z-10&quot;&gt;
+        &lt;div&gt;
+          &lt;h2 id=&quot;leaderboard-title&quot; class=&quot;text-base sm:text-xl font-bold text-main flex items-center gap-2 xmas-title&quot;&gt;
             🎄 Elves Standings (Through Week 14 + Week 15) 🎁
-          </h2>
-          <p id="leaderboard-subtitle" class="text-xs text-sub mt-0.5">Rank pinned left • Holiday nickname & name • Wk 15 presents, Total & Prior wins</p>
-        </div>
+          &lt;/h2&gt;
+          &lt;p id=&quot;leaderboard-subtitle&quot; class=&quot;text-xs text-sub mt-0.5&quot;&gt;Rank pinned left • Holiday nickname &amp; name • Wk 15 presents, Total &amp; Prior wins&lt;/p&gt;
+        &lt;/div&gt;
 
-        <div class="flex flex-wrap items-center gap-2">
-          <!-- View Toggle -->
-          <div class="flex flex-wrap rounded-xl bg-[#0a2116] p-1 border border-amber-300/25 gap-1 w-full sm:w-auto">
-            <button type="button" id="btn-view-current" onclick="setLeaderboardView('current')" class="px-3 py-1.5 text-xs font-extrabold rounded-lg transition-all btn-evergreen shadow-sm cursor-pointer">
+        &lt;div class=&quot;flex flex-wrap items-center gap-2&quot;&gt;
+          &lt;div class=&quot;flex flex-wrap rounded-xl bg-[#0a2116] p-1 border border-amber-300/25 gap-1 w-full sm:w-auto&quot;&gt;
+            &lt;button type=&quot;button&quot; id=&quot;btn-view-current&quot; onclick=&quot;setLeaderboardView('current')&quot; class=&quot;px-3 py-1.5 text-xs font-extrabold rounded-lg transition-all btn-evergreen shadow-sm cursor-pointer&quot;&gt;
               🎄 Nice List
-            </button>
-            <button type="button" id="btn-view-trend" onclick="setLeaderboardView('trend')" class="px-3 py-1.5 text-xs font-extrabold rounded-lg transition-all text-sub hover:text-main cursor-pointer">
+            &lt;/button&gt;
+            &lt;button type=&quot;button&quot; id=&quot;btn-view-trend&quot; onclick=&quot;setLeaderboardView('trend')&quot; class=&quot;px-3 py-1.5 text-xs font-extrabold rounded-lg transition-all text-sub hover:text-main cursor-pointer&quot;&gt;
               🎁 Sleigh Race
-            </button>
-            <button type="button" id="btn-view-scout" onclick="setLeaderboardView('scout')" class="px-3 py-1.5 text-xs font-extrabold rounded-lg transition-all text-sub hover:text-main cursor-pointer">
+            &lt;/button&gt;
+            &lt;button type=&quot;button&quot; id=&quot;btn-view-scout&quot; onclick=&quot;setLeaderboardView('scout')&quot; class=&quot;px-3 py-1.5 text-xs font-extrabold rounded-lg transition-all text-sub hover:text-main cursor-pointer&quot;&gt;
               🦌 Scout Report
-            </button>
-          </div>
+            &lt;/button&gt;
+          &lt;/div&gt;
 
-          <div class="flex items-center space-x-2 text-[11px] sm:text-xs font-semibold text-sub bg-[#0a2116] px-3 py-1.5 rounded-lg border border-amber-300/25">
-            <div class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span> Nice (+1 🎁)</div>
-            <div class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-red-400 inline-block"></span> Coal</div>
-            <div class="flex items-center gap-1"><span class="text-amber-300 font-black">★</span> Solo Reindeer</div>
-          </div>
-        </div>
-      </div>
+          &lt;div class=&quot;flex items-center space-x-2 text-[11px] sm:text-xs font-semibold text-sub bg-[#0a2116] px-3 py-1.5 rounded-lg border border-amber-300/25&quot;&gt;
+            &lt;div class=&quot;flex items-center gap-1&quot;&gt;&lt;span class=&quot;w-2 h-2 rounded-full bg-emerald-400 inline-block&quot;&gt;&lt;/span&gt; Nice (+1 🎁)&lt;/div&gt;
+            &lt;div class=&quot;flex items-center gap-1&quot;&gt;&lt;span class=&quot;w-2 h-2 rounded-full bg-red-400 inline-block&quot;&gt;&lt;/span&gt; Coal&lt;/div&gt;
+            &lt;div class=&quot;flex items-center gap-1&quot;&gt;&lt;span class=&quot;text-amber-300 font-black&quot;&gt;★&lt;/span&gt; Solo Reindeer&lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
 
-      <!-- Primary View: Current Standings -->
-      <div id="leaderboard-current-wrap" class="table-responsive-container relative z-10">
-        <table class="w-full text-left border-collapse min-w-[500px] sm:min-w-[680px]">
-          <thead>
-            <tr class="table-head text-xs uppercase tracking-wider font-bold border-b">
-              <th class="py-3 px-2.5 sm:px-4 text-center w-16 sm:w-24 sticky-col-head">Rank</th>
-              <th class="py-3 px-2.5 sm:px-5 font-bold text-white">🎄 Elf / Player</th>
-              <th class="py-3 px-2 sm:px-4 text-center w-16 sm:w-28 font-extrabold text-emerald-100">Wk 15 🎁</th>
-              <th class="py-3 px-2 sm:px-4 text-center w-16 sm:w-28 font-extrabold text-amber-200">Total</th>
-              <th class="py-3 px-2 sm:px-4 text-center w-20 sm:w-28 text-white/90">Prior</th>
-            </tr>
-          </thead>
-          <tbody id="leaderboard-body" class="divide-y divide-custom text-sm font-medium">
-            <!-- Dynamically Populated -->
-          </tbody>
-        </table>
-      </div>
+      &lt;!-- Desktop Table View --&gt;
+      &lt;div id=&quot;leaderboard-current-wrap&quot; class=&quot;table-responsive-container relative z-10 hidden md:block&quot;&gt;
+        &lt;table class=&quot;w-full text-left border-collapse min-w-[500px] sm:min-w-[680px]&quot;&gt;
+          &lt;thead&gt;
+            &lt;tr class=&quot;table-head text-xs uppercase tracking-wider font-bold border-b&quot;&gt;
+              &lt;th class=&quot;py-3 px-2.5 sm:px-4 text-center w-16 sm:w-24 sticky-col-head&quot;&gt;Rank&lt;/th&gt;
+              &lt;th class=&quot;py-3 px-2.5 sm:px-5 font-bold text-white&quot;&gt;🎄 Elf / Player&lt;/th&gt;
+              &lt;th class=&quot;py-3 px-2 sm:px-4 text-center w-16 sm:w-28 font-extrabold text-emerald-100&quot;&gt;Wk 15 🎁&lt;/th&gt;
+              &lt;th class=&quot;py-3 px-2 sm:px-4 text-center w-16 sm:w-28 font-extrabold text-amber-200&quot;&gt;Total&lt;/th&gt;
+              &lt;th class=&quot;py-3 px-2 sm:px-4 text-center w-20 sm:w-28 text-white/90&quot;&gt;Prior&lt;/th&gt;
+            &lt;/tr&gt;
+          &lt;/thead&gt;
+          &lt;tbody id=&quot;leaderboard-body&quot; class=&quot;divide-y divide-custom text-sm font-medium&quot;&gt;
+            &lt;!-- Dynamically Populated --&gt;
+          &lt;/tbody&gt;
+        &lt;/table&gt;
+      &lt;/div&gt;
 
-      <!-- Secondary View: Mobile-Friendly Racing Bar Standings (W1 -> Live W15) -->
-      <div id="leaderboard-trend-wrap" class="relative z-10 hidden space-y-3.5">
-        <div class="bg-[#0a2116] border border-amber-300/25 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5">
-            <button type="button" id="race-play-btn" onclick="toggleRacePlayback()" class="px-3 py-1.5 rounded-lg btn-evergreen text-xs font-black flex items-center gap-1.5 cursor-pointer shadow-sm shrink-0">
-              <i id="race-play-icon" class="fa-solid fa-play"></i>
-              <span id="race-play-label">Play</span>
-            </button>
-            <div class="min-w-0">
-              <div class="text-xs font-extrabold text-main flex items-center gap-2 flex-wrap">
-                <span id="race-week-badge" class="px-2 py-0.5 rounded bg-[#7f1d1d] border border-amber-300/40 text-amber-100">🎁 W15 (LIVE)</span>
-                <span id="race-live-note" class="text-sub font-semibold text-[11px]">Synced with live Week 15 scores</span>
-              </div>
-            </div>
-          </div>
+      &lt;!-- Mobile Cards for Leaderboard --&gt;
+      &lt;div id=&quot;leaderboard-mobile-cards&quot; class=&quot;md:hidden space-y-3 relative z-10&quot;&gt;
+        &lt;!-- Dynamically populated --&gt;
+      &lt;/div&gt;
 
-          <div class="flex items-center gap-2.5 w-full sm:w-64">
-            <span class="text-[10px] font-bold text-sub">W1</span>
-            <input id="race-week-slider" type="range" min="0" max="14" value="14" oninput="handleRaceSlider(this.value)" class="w-full accent-emerald-500 cursor-pointer">
-            <span class="text-[10px] font-bold text-emerald-300 whitespace-nowrap">W15</span>
-          </div>
-        </div>
+      &lt;!-- Race View --&gt;
+      &lt;div id=&quot;leaderboard-trend-wrap&quot; class=&quot;relative z-10 hidden space-y-3.5&quot;&gt;
+        &lt;div class=&quot;bg-[#0a2116] border border-amber-300/25 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3&quot;&gt;
+          &lt;div class=&quot;flex items-center gap-2.5&quot;&gt;
+            &lt;button type=&quot;button&quot; id=&quot;race-play-btn&quot; onclick=&quot;toggleRacePlayback()&quot; class=&quot;px-3 py-1.5 rounded-lg btn-evergreen text-xs font-black flex items-center gap-1.5 cursor-pointer shadow-sm shrink-0&quot;&gt;
+              &lt;i id=&quot;race-play-icon&quot; class=&quot;fa-solid fa-play&quot;&gt;&lt;/i&gt;
+              &lt;span id=&quot;race-play-label&quot;&gt;Play&lt;/span&gt;
+            &lt;/button&gt;
+            &lt;div class=&quot;min-w-0&quot;&gt;
+              &lt;div class=&quot;text-xs font-extrabold text-main flex items-center gap-2 flex-wrap&quot;&gt;
+                &lt;span id=&quot;race-week-badge&quot; class=&quot;px-2 py-0.5 rounded bg-[#7f1d1d] border border-amber-300/40 text-amber-100&quot;&gt;🎁 W15 (LIVE)&lt;/span&gt;
+                &lt;span id=&quot;race-live-note&quot; class=&quot;text-sub font-semibold text-[11px]&quot;&gt;Synced with live Week 15 scores&lt;/span&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
 
-        <div class="bg-[#0b1f15]/90 border border-amber-300/25 rounded-2xl p-3 sm:p-4">
-          <div class="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider text-sub pb-2 mb-1 border-b divide-custom px-1">
-            <div class="flex items-center gap-2">
-              <span class="w-7 text-center">Pos</span>
-              <span>🎄 Elf / Sleigh Bar</span>
-            </div>
-            <div class="flex items-center gap-2 sm:gap-3">
-              <span class="w-12 sm:w-14 text-right text-red-300">Gap</span>
-              <span class="w-9 text-right text-emerald-300">Wins</span>
-            </div>
-          </div>
-          <div id="race-bars-list" class="relative">
-            <!-- Dynamically Populated Racing Bars -->
-          </div>
-        </div>
-      </div>
+          &lt;div class=&quot;flex items-center gap-2.5 w-full sm:w-64&quot;&gt;
+            &lt;span class=&quot;text-[10px] font-bold text-sub&quot;&gt;W1&lt;/span&gt;
+            &lt;input id=&quot;race-week-slider&quot; type=&quot;range&quot; min=&quot;0&quot; max=&quot;14&quot; value=&quot;14&quot; oninput=&quot;handleRaceSlider(this.value)&quot; class=&quot;w-full accent-emerald-500 cursor-pointer&quot;&gt;
+            &lt;span class=&quot;text-[10px] font-bold text-emerald-300 whitespace-nowrap&quot;&gt;W15&lt;/span&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
 
-      <!-- Third View: Scout Report (#2 Homer/Kryptonite + #3 Solo Reindeer/Sheep Index) -->
-      <div id="leaderboard-scout-wrap" class="relative z-10 hidden space-y-6">
-        <div class="bg-[#0a2116] border border-amber-300/30 rounded-xl p-3 sm:p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div class="text-xs text-sub leading-relaxed">
-            <span class="font-extrabold text-amber-300">🎁 Sheet Sync:</span>
-            <span id="scout-data-status">Loaded historical Google Sheets scout metrics (W1–W15)</span>
-          </div>
-          <span class="xmas-tag text-[10px] font-black uppercase px-2 py-0.5 rounded self-start sm:self-auto shrink-0">🎄 W1–W15 SYNCED</span>
-        </div>
+        &lt;div class=&quot;bg-[#0b1f15]/90 border border-amber-300/25 rounded-2xl p-3 sm:p-4&quot;&gt;
+          &lt;div class=&quot;flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider text-sub pb-2 mb-1 border-b divide-custom px-1&quot;&gt;
+            &lt;div class=&quot;flex items-center gap-2&quot;&gt;
+              &lt;span class=&quot;w-7 text-center&quot;&gt;Pos&lt;/span&gt;
+              &lt;span&gt;🎄 Elf / Sleigh Bar&lt;/span&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;flex items-center gap-2 sm:gap-3&quot;&gt;
+              &lt;span class=&quot;w-12 sm:w-14 text-right text-red-300&quot;&gt;Gap&lt;/span&gt;
+              &lt;span class=&quot;w-9 text-right text-emerald-300&quot;&gt;Wins&lt;/span&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+          &lt;div id=&quot;race-bars-list&quot; class=&quot;relative&quot;&gt;
+            &lt;!-- Dynamically Populated Racing Bars --&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="bg-[#14532d]/30 border border-emerald-400/30 rounded-xl px-3.5 py-2.5 text-[11px] sm:text-xs text-emerald-100 leading-relaxed">
-            <span class="font-black text-amber-300">🐑 What is Sheep Index?</span> The % of games where an elf picked the majority/consensus team. Higher = follows the herd; lower = contrarian / lone-wolf picks.
-          </div>
-          <div class="bg-[#340d12]/40 border border-red-400/30 rounded-xl px-3.5 py-2.5 text-[11px] sm:text-xs text-amber-100 leading-relaxed flex flex-col justify-center">
-            <div><span class="font-black text-emerald-300">🎯 Crowd Accuracy (W1–W15):</span> <span class="font-extrabold">126 / 175 (72%)</span> on decided games.</div>
-            <div class="text-[10px] text-sub mt-0.5">Longest heater: <span class="text-amber-300 font-bold">Dad (21 straight)</span></div>
-          </div>
-        </div>
+      &lt;!-- Scout View (kept mostly original) --&gt;
+      &lt;div id=&quot;leaderboard-scout-wrap&quot; class=&quot;relative z-10 hidden space-y-6&quot;&gt;
+        &lt;div class=&quot;bg-[#0a2116] border border-amber-300/30 rounded-xl p-3 sm:p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2&quot;&gt;
+          &lt;div class=&quot;text-xs text-sub leading-relaxed&quot;&gt;
+            &lt;span class=&quot;font-extrabold text-amber-300&quot;&gt;🎁 Sheet Sync:&lt;/span&gt;
+            &lt;span id=&quot;scout-data-status&quot;&gt;Loaded historical Google Sheets scout metrics (W1–W15)&lt;/span&gt;
+          &lt;/div&gt;
+          &lt;span class=&quot;xmas-tag text-[10px] font-black uppercase px-2 py-0.5 rounded self-start sm:self-auto shrink-0&quot;&gt;🎄 W1–W15 SYNCED&lt;/span&gt;
+        &lt;/div&gt;
 
-        <!-- Form & Streaks Grid -->
-        <div>
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-            <h3 class="text-xs sm:text-sm font-black uppercase tracking-wider text-amber-300 flex items-center gap-2">
-              🔥 Season Form, Best Runs & Streaks
-            </h3>
-            <span class="text-[10px] font-bold text-emerald-200 bg-[#14532d]/60 border border-emerald-400/30 px-2 py-0.5 rounded-full">
-              Double Weeks 6 & 11 normalized (÷2)
-            </span>
-          </div>
-          <div id="scout-streaks-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
-        </div>
+        &lt;div class=&quot;grid grid-cols-1 sm:grid-cols-2 gap-3&quot;&gt;
+          &lt;div class=&quot;bg-[#14532d]/30 border border-emerald-400/30 rounded-xl px-3.5 py-2.5 text-[11px] sm:text-xs text-emerald-100 leading-relaxed&quot;&gt;
+            &lt;span class=&quot;font-black text-amber-300&quot;&gt;🐑 What is Sheep Index?&lt;/span&gt; The % of games where an elf picked the majority/consensus team. Higher = follows the herd; lower = contrarian / lone-wolf picks.
+          &lt;/div&gt;
+          &lt;div class=&quot;bg-[#340d12]/40 border border-red-400/30 rounded-xl px-3.5 py-2.5 text-[11px] sm:text-xs text-amber-100 leading-relaxed flex flex-col justify-center&quot;&gt;
+            &lt;div&gt;&lt;span class=&quot;font-black text-emerald-300&quot;&gt;🎯 Crowd Accuracy (W1–W15):&lt;/span&gt; &lt;span class=&quot;font-extrabold&quot;&gt;126 / 175 (72%)&lt;/span&gt; on decided games.&lt;/div&gt;
+            &lt;div class=&quot;text-[10px] text-sub mt-0.5&quot;&gt;Longest heater: &lt;span class=&quot;text-amber-300 font-bold&quot;&gt;Dad (21 straight)&lt;/span&gt;&lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
 
-        <!-- #3 Contrarian / Solo Reindeer & Sheep Index -->
-        <div class="rounded-xl border border-amber-300/20 overflow-hidden">
-          <h3 class="text-xs sm:text-sm font-black uppercase tracking-wider text-emerald-300 px-2.5 sm:px-3 pt-2.5 pb-1.5 flex items-center gap-2">
-            ⭐ Solo Reindeer & Sheep Index
-          </h3>
-          <table class="w-full text-left border-collapse table-fixed">
-            <thead>
-              <tr class="table-head text-[10px] sm:text-xs uppercase tracking-wider font-bold border-b">
-                <th class="py-2 px-2 sm:px-3 w-[48%]">Elf</th>
-                <th class="py-2 px-1.5 sm:px-3 w-[26%] text-center">Solo (W–L)</th>
-                <th class="py-2 px-1.5 sm:px-3 w-[26%] text-center">Sheep %</th>
-              </tr>
-            </thead>
-            <tbody id="scout-contrarian-body" class="divide-y divide-custom text-[11px] sm:text-sm font-medium"></tbody>
-          </table>
-        </div>
+        &lt;div&gt;
+          &lt;div class=&quot;flex flex-wrap items-center justify-between gap-2 mb-2.5&quot;&gt;
+            &lt;h3 class=&quot;text-xs sm:text-sm font-black uppercase tracking-wider text-amber-300 flex items-center gap-2&quot;&gt;
+              🔥 Season Form, Best Runs &amp; Streaks
+            &lt;/h3&gt;
+            &lt;span class=&quot;text-[10px] font-bold text-emerald-200 bg-[#14532d]/60 border border-emerald-400/30 px-2 py-0.5 rounded-full&quot;&gt;
+              Double Weeks 6 &amp; 11 normalized (÷2)
+            &lt;/span&gt;
+          &lt;/div&gt;
+          &lt;div id=&quot;scout-streaks-grid&quot; class=&quot;grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5&quot;&gt;&lt;/div&gt;
+        &lt;/div&gt;
 
-        <!-- #2 Team Homer & Kryptonite -->
-        <div>
-          <h3 class="text-sm font-black uppercase tracking-wider text-red-300 mb-2.5 flex items-center gap-2">
-            🎄 Team Homer & Kryptonite Badges
-          </h3>
-          <div id="scout-teams-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
-        </div>
+        &lt;div class=&quot;rounded-xl border border-amber-300/20 overflow-hidden&quot;&gt;
+          &lt;h3 class=&quot;text-xs sm:text-sm font-black uppercase tracking-wider text-emerald-300 px-2.5 sm:px-3 pt-2.5 pb-1.5 flex items-center gap-2&quot;&gt;
+            ⭐ Solo Reindeer &amp; Sheep Index
+          &lt;/h3&gt;
+          &lt;table class=&quot;w-full text-left border-collapse table-fixed&quot;&gt;
+            &lt;thead&gt;
+              &lt;tr class=&quot;table-head text-[10px] sm:text-xs uppercase tracking-wider font-bold border-b&quot;&gt;
+                &lt;th class=&quot;py-2 px-2 sm:px-3 w-[48%]&quot;&gt;Elf&lt;/th&gt;
+                &lt;th class=&quot;py-2 px-1.5 sm:px-3 w-[26%] text-center&quot;&gt;Solo (W–L)&lt;/th&gt;
+                &lt;th class=&quot;py-2 px-1.5 sm:px-3 w-[26%] text-center&quot;&gt;Sheep %&lt;/th&gt;
+              &lt;/tr&gt;
+            &lt;/thead&gt;
+            &lt;tbody id=&quot;scout-contrarian-body&quot; class=&quot;divide-y divide-custom text-[11px] sm:text-sm font-medium&quot;&gt;&lt;/tbody&gt;
+          &lt;/table&gt;
+        &lt;/div&gt;
 
+        &lt;div&gt;
+          &lt;h3 class=&quot;text-sm font-black uppercase tracking-wider text-red-300 mb-2.5 flex items-center gap-2&quot;&gt;
+            🎄 Team Homer &amp; Kryptonite Badges
+          &lt;/h3&gt;
+          &lt;div id=&quot;scout-teams-grid&quot; class=&quot;grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5&quot;&gt;&lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
 
-      </div>
-    </section>
+    &lt;!-- Highlights Section --&gt;
+    &lt;section class=&quot;bg-card rounded-2xl border p-4 sm:p-6 transition-colors&quot;&gt;
+      &lt;div class=&quot;flex items-center justify-between border-b pb-3 mb-4 divide-custom&quot;&gt;
+        &lt;h3 class=&quot;text-sm sm:text-base font-bold text-main flex items-center gap-2 xmas-title&quot;&gt;
+          🎁 Workshop Dispatch &amp; Holiday Highlights 🎄
+        &lt;/h3&gt;
+        &lt;span id=&quot;dispatch-live-label&quot; class=&quot;text-[11px] sm:text-xs text-sub italic&quot;&gt;Auto-syncing every 30s&lt;/span&gt;
+      &lt;/div&gt;
 
-    <!-- Highlights Section -->
-    <section class="bg-card rounded-2xl border p-4 sm:p-6 transition-colors">
-      <div class="flex items-center justify-between border-b pb-3 mb-4 divide-custom">
-        <h3 class="text-sm sm:text-base font-bold text-main flex items-center gap-2 xmas-title">
-          🎁 Workshop Dispatch & Holiday Highlights 🎄
-        </h3>
-        <span id="dispatch-live-label" class="text-[11px] sm:text-xs text-sub italic">Auto-syncing every 30s</span>
-      </div>
+      &lt;div id=&quot;badges-container&quot; class=&quot;grid grid-cols-1 md:grid-cols-3 gap-4&quot;&gt;
+        &lt;!-- Dynamically generated badges --&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
 
-      <div id="badges-container" class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <!-- Dynamically generated badges -->
-      </div>
-    </section>
+    &lt;!-- Matchups Section --&gt;
+    &lt;section class=&quot;bg-card rounded-2xl border overflow-hidden transition-colors&quot;&gt;
+      &lt;div class=&quot;p-4 sm:p-6 border-b divide-custom flex flex-wrap justify-between items-center gap-4&quot;&gt;
+        &lt;div&gt;
+          &lt;h2 class=&quot;text-base sm:text-xl font-bold text-main flex items-center gap-2 xmas-title&quot;&gt;
+            🎄 Week 15 Matchups, Picks &amp; Live Win % (1X Gifts) 🎁
+          &lt;/h2&gt;
+          &lt;p class=&quot;text-xs text-sub mt-0.5&quot;&gt;Sorted earliest to latest kickoff • ★ marks Solo Reindeer picks • Pine = Nice/Winning, Red strikethrough = Coal/Trailing&lt;/p&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
 
-    <!-- Matchups and Picks Table -->
-    <section class="bg-card rounded-2xl border overflow-hidden transition-colors">
-      <div class="p-4 sm:p-6 border-b divide-custom flex flex-wrap justify-between items-center gap-4">
-        <div>
-          <h2 class="text-base sm:text-xl font-bold text-main flex items-center gap-2 xmas-title">
-            🎄 Week 15 Matchups, Picks & Live Win % (1X Gifts) 🎁
-          </h2>
-          <p class="text-xs text-sub mt-0.5">Sorted earliest to latest kickoff • ★ marks Solo Reindeer picks • Pine = Nice/Winning, Red strikethrough = Coal/Trailing</p>
-        </div>
+      &lt;!-- Desktop Table --&gt;
+      &lt;div class=&quot;table-responsive-container hidden md:block&quot;&gt;
+        &lt;table class=&quot;w-full text-left border-collapse&quot; id=&quot;matchups-table&quot;&gt;
+          &lt;thead&gt;
+            &lt;tr class=&quot;table-head text-xs uppercase tracking-wider font-bold border-b&quot; id=&quot;table-head-row&quot;&gt;
+              &lt;th class=&quot;py-3.5 px-4 w-[200px] sm:w-[240px] sticky-col z-20&quot;&gt;Matchup&lt;/th&gt;
+              &lt;th class=&quot;py-3.5 px-4 w-40 text-center&quot;&gt;Score / Status / Win %&lt;/th&gt;
+              &lt;th class=&quot;py-3.5 px-2 w-28 text-center&quot;&gt;Consensus&lt;/th&gt;
+            &lt;/tr&gt;
+          &lt;/thead&gt;
+          &lt;tbody id=&quot;matchups-body&quot; class=&quot;divide-y divide-custom text-sm font-medium&quot;&gt;
+            &lt;!-- Dynamically Populated Rows --&gt;
+          &lt;/tbody&gt;
+        &lt;/table&gt;
+      &lt;/div&gt;
 
-        <!-- Filter Buttons -->
-        <div class="flex flex-wrap items-center gap-1.5 bg-[#0a2116] p-1.5 rounded-xl border border-amber-300/25" id="filter-buttons">
-          <button onclick="selectAllFilter()" class="px-2.5 py-1 text-xs font-bold rounded-lg transition-all btn-evergreen shadow-sm cursor-pointer">🎄 All</button>
-          <button onclick="clearAllFilter()" class="px-2.5 py-1 text-xs font-bold rounded-lg transition-all btn-crimson cursor-pointer">Reset</button>
-          <span class="text-amber-300/50 font-bold mx-1">|</span>
-        </div>
-      </div>
+      &lt;!-- Mobile Cards for Matchups --&gt;
+      &lt;div id=&quot;matchups-mobile-cards&quot; class=&quot;md:hidden p-4 space-y-4&quot;&gt;
+        &lt;!-- Dynamically populated --&gt;
+      &lt;/div&gt;
 
-      <div class="table-responsive-container">
-        <table class="w-full text-left border-collapse" id="matchups-table">
-          <thead>
-            <tr class="table-head text-xs uppercase tracking-wider font-bold border-b" id="table-head-row">
-              <th class="py-3.5 px-4 w-[200px] sm:w-[240px] sticky-col z-20">Matchup</th>
-              <th class="py-3.5 px-4 w-40 text-center">Score / Status / Win %</th>
-              <th class="py-3.5 px-2 w-28 text-center">Consensus</th>
-            </tr>
-          </thead>
-          <tbody id="matchups-body" class="divide-y divide-custom text-sm font-medium">
-            <!-- Dynamically Populated Rows -->
-          </tbody>
-        </table>
-      </div>
-    </section>
-  </main>
+      &lt;!-- Filter Buttons (sticky on mobile) --&gt;
+      &lt;div id=&quot;filter-buttons-wrapper&quot; class=&quot;p-4 border-t divide-custom&quot;&gt;
+        &lt;div class=&quot;flex flex-wrap items-center gap-1.5 bg-[#0a2116] p-1.5 rounded-xl border border-amber-300/25&quot; id=&quot;filter-buttons&quot;&gt;
+          &lt;button onclick=&quot;selectAllFilter()&quot; class=&quot;px-2.5 py-1 text-xs font-bold rounded-lg transition-all btn-evergreen shadow-sm cursor-pointer&quot;&gt;🎄 All&lt;/button&gt;
+          &lt;button onclick=&quot;clearAllFilter()&quot; class=&quot;px-2.5 py-1 text-xs font-bold rounded-lg transition-all btn-crimson cursor-pointer&quot;&gt;Reset&lt;/button&gt;
+          &lt;span class=&quot;text-amber-300/50 font-bold mx-1&quot;&gt;|&lt;/span&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+  &lt;/main&gt;
 
-  <script>
-    const PLAYERS = ["Dad", "Mom", "Hunter", "Abby", "Adam", "Hayden", "V"];
-    const WEEK_MULTIPLIER = 1; // Standard 1X points for Week 15
+  &lt;!-- Floating Family Chat Drawer --&gt;
+  &lt;div id=&quot;workshop-chat-widget&quot; class=&quot;fixed bottom-4 right-4 z-50 flex flex-col items-end gap-2&quot;&gt;
+    &lt;div id=&quot;chat-drawer&quot; class=&quot;hidden w-[calc(100vw-2rem)] sm:w-[340px] h-[440px] max-h-[72vh] rounded-2xl overflow-hidden border border-amber-300/40 bg-[#0b1f15]/95 shadow-2xl flex flex-col backdrop-blur-md&quot;&gt;
+      &lt;div class=&quot;px-3.5 py-2.5 bg-gradient-to-r from-[#14532d] to-[#7f1d1d] border-b border-amber-300/30 flex items-center justify-between&quot;&gt;
+        &lt;div class=&quot;flex items-center gap-2&quot;&gt;
+          &lt;span class=&quot;text-base&quot;&gt;💬&lt;/span&gt;
+          &lt;div&gt;
+            &lt;div class=&quot;text-xs font-black text-white uppercase tracking-wider leading-tight&quot;&gt;Brockbank Banter&lt;/div&gt;
+            &lt;div class=&quot;text-[10px] text-amber-200/90 leading-tight&quot;&gt;Live Family Chat&lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+        &lt;button type=&quot;button&quot; onclick=&quot;toggleChatDrawer()&quot; class=&quot;w-7 h-7 rounded-lg bg-black/25 hover:bg-black/45 text-white flex items-center justify-center text-xs cursor-pointer&quot; aria-label=&quot;Close chat&quot;&gt;
+          &lt;i class=&quot;fa-solid fa-xmark&quot;&gt;&lt;/i&gt;
+        &lt;/button&gt;
+      &lt;/div&gt;
+      &lt;div id=&quot;chat-embed-container&quot; class=&quot;flex-1 w-full bg-[#071910] relative overflow-hidden&quot;&gt;
+        &lt;iframe src=&quot;https://www3.cbox.ws/box/?boxid=3563133&amp;boxtag=IpWkaY&quot; width=&quot;100%&quot; height=&quot;100%&quot; allowtransparency=&quot;yes&quot; allow=&quot;autoplay&quot; frameborder=&quot;0&quot; marginheight=&quot;0&quot; marginwidth=&quot;0&quot; scrolling=&quot;auto&quot; style=&quot;width:100%; height:100%; border:0;&quot;&gt;&lt;/iframe&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
 
-    // Updated Week 15 Christmas nicknames
+    &lt;button type=&quot;button&quot; id=&quot;chat-toggle-btn&quot; onclick=&quot;toggleChatDrawer()&quot;
+      class=&quot;flex items-center gap-2 px-4 py-2.5 rounded-full btn-crimson border border-amber-300/50 shadow-xl font-extrabold text-xs sm:text-sm cursor-pointer active:scale-95 transition-transform&quot;&gt;
+      &lt;span id=&quot;chat-toggle-icon&quot;&gt;💬&lt;/span&gt;
+      &lt;span&gt;Elf Chat&lt;/span&gt;
+    &lt;/button&gt;
+  &lt;/div&gt;
+
+  &lt;script&gt;
+    // ===== SNOW EFFECT =====
+    const canvas = document.getElementById('snow-canvas');
+    const ctx = canvas.getContext('2d');
+    let width, height;
+    const flakes = [];
+
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    for (let i = 0; i &lt; 70; i++) {
+      flakes.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: Math.random() * 2.2 + 0.6,
+        d: Math.random() * 0.8 + 0.3,
+        opacity: Math.random() * 0.5 + 0.25
+      });
+    }
+
+    function drawSnow() {
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+      ctx.beginPath();
+      flakes.forEach(f =&gt; {
+        ctx.globalAlpha = f.opacity;
+        ctx.moveTo(f.x, f.y);
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      });
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      updateSnow();
+      requestAnimationFrame(drawSnow);
+    }
+
+    function updateSnow() {
+      flakes.forEach(f =&gt; {
+        f.y += f.d;
+        f.x += Math.sin(f.y * 0.01) * 0.4;
+        if (f.y &gt; height) {
+          f.y = -5;
+          f.x = Math.random() * width;
+        }
+      });
+    }
+    drawSnow();
+
+    // ===== ORIGINAL DATA (kept intact) =====
+    const PLAYERS = [&quot;Dad&quot;, &quot;Mom&quot;, &quot;Hunter&quot;, &quot;Abby&quot;, &quot;Adam&quot;, &quot;Hayden&quot;, &quot;V&quot;];
+    const WEEK_MULTIPLIER = 1;
+
     const NICKNAMES = {
-      "Dad": "Santa Sacked",
-      "Mom": "Mrs Claus",
-      "Hunter": "Hdbizzzzzle",
-      "Abby": "Abble babble",
-      "Adam": "TheTrueCanadian",
-      "Hayden": "Haydondo on the pronto",
-      "V": "Hater Tater Elf"
+      &quot;Dad&quot;: &quot;Santa Sacked&quot;,
+      &quot;Mom&quot;: &quot;Mrs Claus&quot;,
+      &quot;Hunter&quot;: &quot;Hdbizzzzzle&quot;,
+      &quot;Abby&quot;: &quot;Abble babble&quot;,
+      &quot;Adam&quot;: &quot;TheTrueCanadian&quot;,
+      &quot;Hayden&quot;: &quot;Haydondo on the pronto&quot;,
+      &quot;V&quot;: &quot;Hater Tater Elf&quot;
     };
 
-    // Computed from RESULTS as of WEEK 15 - Copy of Results.csv
     const SHEET_SCOUT_DATA = {
-      "Dad": {
-        "soloRecord": "0-1",
-        "sheepPct": 95,
-        "homer": { "team": "Lions", "record": "10-1", "picks": 11 },
-        "kryptonite": { "team": "Chargers", "record": "0-4" }
-      },
-      "Mom": {
-        "soloRecord": "1-0",
-        "sheepPct": 96,
-        "homer": { "team": "Lions", "record": "10-1", "picks": 11 },
-        "kryptonite": { "team": "Chargers", "record": "0-4" }
-      },
-      "Hunter": {
-        "soloRecord": "5-17",
-        "sheepPct": 72,
-        "homer": { "team": "Bengals", "record": "7-2", "picks": 10 },
-        "kryptonite": { "team": "Titans", "record": "0-3" }
-      },
-      "Abby": {
-        "soloRecord": "1-3",
-        "sheepPct": 90,
-        "homer": { "team": "Lions", "record": "10-1", "picks": 11 },
-        "kryptonite": { "team": "Chargers", "record": "0-4" }
-      },
-      "Adam": {
-        "soloRecord": "1-5",
-        "sheepPct": 88,
-        "homer": { "team": "Jaguars", "record": "7-4", "picks": 12 },
-        "kryptonite": { "team": "Titans", "record": "0-3" }
-      },
-      "Hayden": {
-        "soloRecord": "8-11",
-        "sheepPct": 73,
-        "homer": { "team": "Bengals", "record": "9-3", "picks": 12 },
-        "kryptonite": { "team": "Chargers", "record": "0-3" }
-      },
-      "V": {
-        "soloRecord": "3-8",
-        "sheepPct": 82,
-        "homer": { "team": "Lions", "record": "10-1", "picks": 11 },
-        "kryptonite": { "team": "Chargers", "record": "0-3" }
-      }
+      &quot;Dad&quot;: { &quot;soloRecord&quot;: &quot;0-1&quot;, &quot;sheepPct&quot;: 95, &quot;homer&quot;: { &quot;team&quot;: &quot;Lions&quot;, &quot;record&quot;: &quot;10-1&quot;, &quot;picks&quot;: 11 }, &quot;kryptonite&quot;: { &quot;team&quot;: &quot;Chargers&quot;, &quot;record&quot;: &quot;0-4&quot; } },
+      &quot;Mom&quot;: { &quot;soloRecord&quot;: &quot;1-0&quot;, &quot;sheepPct&quot;: 96, &quot;homer&quot;: { &quot;team&quot;: &quot;Lions&quot;, &quot;record&quot;: &quot;10-1&quot;, &quot;picks&quot;: 11 }, &quot;kryptonite&quot;: { &quot;team&quot;: &quot;Chargers&quot;, &quot;record&quot;: &quot;0-4&quot; } },
+      &quot;Hunter&quot;: { &quot;soloRecord&quot;: &quot;5-17&quot;, &quot;sheepPct&quot;: 72, &quot;homer&quot;: { &quot;team&quot;: &quot;Bengals&quot;, &quot;record&quot;: &quot;7-2&quot;, &quot;picks&quot;: 10 }, &quot;kryptonite&quot;: { &quot;team&quot;: &quot;Titans&quot;, &quot;record&quot;: &quot;0-3&quot; } },
+      &quot;Abby&quot;: { &quot;soloRecord&quot;: &quot;1-3&quot;, &quot;sheepPct&quot;: 90, &quot;homer&quot;: { &quot;team&quot;: &quot;Lions&quot;, &quot;record&quot;: &quot;10-1&quot;, &quot;picks&quot;: 11 }, &quot;kryptonite&quot;: { &quot;team&quot;: &quot;Chargers&quot;, &quot;record&quot;: &quot;0-4&quot; } },
+      &quot;Adam&quot;: { &quot;soloRecord&quot;: &quot;1-5&quot;, &quot;sheepPct&quot;: 88, &quot;homer&quot;: { &quot;team&quot;: &quot;Jaguars&quot;, &quot;record&quot;: &quot;7-4&quot;, &quot;picks&quot;: 12 }, &quot;kryptonite&quot;: { &quot;team&quot;: &quot;Titans&quot;, &quot;record&quot;: &quot;0-3&quot; } },
+      &quot;Hayden&quot;: { &quot;soloRecord&quot;: &quot;8-11&quot;, &quot;sheepPct&quot;: 73, &quot;homer&quot;: { &quot;team&quot;: &quot;Bengals&quot;, &quot;record&quot;: &quot;9-3&quot;, &quot;picks&quot;: 12 }, &quot;kryptonite&quot;: { &quot;team&quot;: &quot;Chargers&quot;, &quot;record&quot;: &quot;0-3&quot; } },
+      &quot;V&quot;: { &quot;soloRecord&quot;: &quot;3-8&quot;, &quot;sheepPct&quot;: 82, &quot;homer&quot;: { &quot;team&quot;: &quot;Lions&quot;, &quot;record&quot;: &quot;10-1&quot;, &quot;picks&quot;: 11 }, &quot;kryptonite&quot;: { &quot;team&quot;: &quot;Chargers&quot;, &quot;record&quot;: &quot;0-3&quot; } }
     };
 
-    const SHEET_TEAM_RECORDS = {"Dad": {"Broncos": [7, 0], "Vikings": [5, 0], "Patriots": [4, 0], "Lions": [10, 1], "49ers": [9, 1], "Chiefs": [7, 1], "Steelers": [5, 1], "Bears": [7, 2], "Bills": [7, 2], "Seahawks": [6, 2], "Packers": [5, 2], "Panthers": [5, 2], "Rams": [5, 2], "Bengals": [7, 3], "Jaguars": [6, 3], "Browns": [2, 1], "Colts": [2, 1], "Commanders": [2, 1], "Giants": [3, 2], "Cowboys": [3, 3], "Buccaneers": [2, 2], "Eagles": [2, 2], "Jets": [2, 2], "Ravens": [2, 2], "Raiders": [1, 1], "Saints": [1, 1], "Texans": [3, 7], "Chargers": [0, 4], "Falcons": [0, 2], "Cardinals": [0, 1], "Titans": [0, 1]}, "Mom": {"Vikings": [7, 0], "Broncos": [6, 0], "Lions": [10, 1], "49ers": [9, 1], "Steelers": [6, 1], "Packers": [4, 1], "Patriots": [4, 1], "Bills": [7, 2], "Chiefs": [7, 2], "Bears": [6, 2], "Seahawks": [6, 2], "Buccaneers": [3, 1], "Panthers": [5, 2], "Rams": [5, 2], "Bengals": [7, 3], "Jaguars": [6, 3], "Cowboys": [4, 2], "Browns": [2, 1], "Colts": [2, 1], "Giants": [2, 1], "Jets": [3, 2], "Ravens": [3, 2], "Commanders": [2, 2], "Eagles": [2, 2], "Raiders": [1, 1], "Saints": [1, 1], "Texans": [3, 5], "Chargers": [0, 4], "Falcons": [0, 2], "Cardinals": [0, 1], "Titans": [0, 1]}, "Hunter": {"49ers": [8, 0], "Broncos": [5, 0], "Lions": [7, 1], "Vikings": [6, 1], "Bengals": [7, 2], "Steelers": [3, 1], "Bears": [5, 2], "Bills": [5, 2], "Chiefs": [5, 2], "Seahawks": [4, 2], "Buccaneers": [2, 1], "Patriots": [2, 1], "Jaguars": [6, 4], "Rams": [3, 2], "Packers": [3, 3], "Browns": [2, 2], "Commanders": [2, 2], "Eagles": [2, 2], "Cowboys": [1, 1], "Giants": [1, 1], "Colts": [3, 4], "Ravens": [3, 4], "Panthers": [2, 3], "Raiders": [2, 3], "Texans": [3, 6], "Jets": [2, 4], "Cardinals": [1, 3], "Chargers": [1, 4], "Saints": [1, 4], "Falcons": [1, 5], "Titans": [0, 3], "Dolphins": [0, 2]}, "Abby": {"Vikings": [7, 0], "Broncos": [6, 0], "Lions": [10, 1], "49ers": [9, 1], "Bears": [6, 1], "Packers": [5, 1], "Patriots": [5, 1], "Steelers": [5, 1], "Bills": [7, 2], "Chiefs": [7, 2], "Giants": [3, 1], "Jaguars": [5, 2], "Seahawks": [5, 2], "Bengals": [7, 3], "Panthers": [4, 2], "Rams": [4, 2], "Ravens": [4, 2], "Buccaneers": [2, 1], "Colts": [2, 1], "Browns": [3, 2], "Cowboys": [3, 2], "Jets": [3, 2], "Eagles": [2, 2], "Raiders": [1, 1], "Commanders": [2, 3], "Saints": [1, 2], "Texans": [3, 7], "Chargers": [0, 4], "Cardinals": [0, 2], "Falcons": [0, 1]}, "Adam": {"Lions": [9, 1], "49ers": [7, 1], "Broncos": [7, 1], "Chiefs": [7, 1], "Bengals": [8, 2], "Vikings": [7, 2], "Bills": [6, 2], "Seahawks": [6, 2], "Jets": [3, 1], "Patriots": [3, 1], "Bears": [5, 2], "Steelers": [5, 2], "Panthers": [4, 2], "Rams": [4, 2], "Commanders": [2, 1], "Raiders": [2, 1], "Jaguars": [7, 4], "Buccaneers": [3, 2], "Ravens": [3, 2], "Colts": [2, 2], "Giants": [2, 2], "Packers": [2, 2], "Cowboys": [2, 3], "Eagles": [2, 4], "Browns": [1, 2], "Texans": [2, 5], "Chargers": [0, 3], "Falcons": [0, 3], "Titans": [0, 3], "Saints": [0, 2], "Cardinals": [0, 1]}, "Hayden": {"Lions": [9, 0], "Chiefs": [7, 0], "49ers": [5, 0], "Vikings": [4, 0], "Broncos": [7, 1], "Bears": [6, 1], "Bills": [7, 2], "Bengals": [9, 3], "Giants": [3, 1], "Jaguars": [4, 2], "Packers": [4, 2], "Panthers": [4, 2], "Patriots": [4, 2], "Rams": [4, 2], "Raiders": [2, 1], "Seahawks": [5, 3], "Jets": [3, 2], "Buccaneers": [4, 3], "Ravens": [4, 4], "Cowboys": [3, 3], "Commanders": [2, 2], "Eagles": [2, 2], "Texans": [2, 2], "Steelers": [1, 1], "Colts": [3, 5], "Browns": [2, 4], "Cardinals": [1, 2], "Falcons": [1, 2], "Titans": [1, 2], "Chargers": [0, 3], "Saints": [0, 2], "Dolphins": [0, 1]}, "V": {"Vikings": [8, 0], "Broncos": [7, 0], "Packers": [5, 0], "Patriots": [3, 0], "Saints": [2, 0], "Lions": [10, 1], "49ers": [8, 1], "Giants": [4, 1], "Steelers": [4, 1], "Bears": [7, 2], "Bengals": [7, 2], "Bills": [7, 2], "Jaguars": [7, 2], "Chiefs": [6, 2], "Jets": [3, 1], "Rams": [3, 1], "Seahawks": [6, 3], "Panthers": [4, 2], "Browns": [3, 2], "Ravens": [3, 3], "Buccaneers": [2, 2], "Colts": [2, 2], "Commanders": [2, 2], "Cowboys": [2, 3], "Eagles": [2, 3], "Raiders": [2, 3], "Dolphins": [1, 2], "Texans": [2, 5], "Chargers": [0, 3], "Cardinals": [0, 1], "Falcons": [0, 1]}};
+    const SHEET_TEAM_RECORDS = {&quot;Dad&quot;:{&quot;Broncos&quot;:[7,0],&quot;Vikings&quot;:[5,0],&quot;Patriots&quot;:[4,0],&quot;Lions&quot;:[10,1],&quot;49ers&quot;:[9,1],&quot;Chiefs&quot;:[7,1],&quot;Steelers&quot;:[5,1],&quot;Bears&quot;:[7,2],&quot;Bills&quot;:[7,2],&quot;Seahawks&quot;:[6,2],&quot;Packers&quot;:[5,2],&quot;Panthers&quot;:[5,2],&quot;Rams&quot;:[5,2],&quot;Bengals&quot;:[7,3],&quot;Jaguars&quot;:[6,3],&quot;Browns&quot;:[2,1],&quot;Colts&quot;:[2,1],&quot;Commanders&quot;:[2,1],&quot;Giants&quot;:[3,2],&quot;Cowboys&quot;:[3,3],&quot;Buccaneers&quot;:[2,2],&quot;Eagles&quot;:[2,2],&quot;Jets&quot;:[2,2],&quot;Ravens&quot;:[2,2],&quot;Raiders&quot;:[1,1],&quot;Saints&quot;:[1,1],&quot;Texans&quot;:[3,7],&quot;Chargers&quot;:[0,4],&quot;Falcons&quot;:[0,2],&quot;Cardinals&quot;:[0,1],&quot;Titans&quot;:[0,1]},&quot;Mom&quot;:{&quot;Vikings&quot;:[7,0],&quot;Broncos&quot;:[6,0],&quot;Lions&quot;:[10,1],&quot;49ers&quot;:[9,1],&quot;Steelers&quot;:[6,1],&quot;Packers&quot;:[4,1],&quot;Patriots&quot;:[4,1],&quot;Bills&quot;:[7,2],&quot;Chiefs&quot;:[7,2],&quot;Bears&quot;:[6,2],&quot;Seahawks&quot;:[6,2],&quot;Buccaneers&quot;:[3,1],&quot;Panthers&quot;:[5,2],&quot;Rams&quot;:[5,2],&quot;Bengals&quot;:[7,3],&quot;Jaguars&quot;:[6,3],&quot;Cowboys&quot;:[4,2],&quot;Browns&quot;:[2,1],&quot;Colts&quot;:[2,1],&quot;Giants&quot;:[2,1],&quot;Jets&quot;:[3,2],&quot;Ravens&quot;:[3,2],&quot;Commanders&quot;:[2,2],&quot;Eagles&quot;:[2,2],&quot;Raiders&quot;:[1,1],&quot;Saints&quot;:[1,1],&quot;Texans&quot;:[3,5],&quot;Chargers&quot;:[0,4],&quot;Falcons&quot;:[0,2],&quot;Cardinals&quot;:[0,1],&quot;Titans&quot;:[0,1]},&quot;Hunter&quot;:{&quot;49ers&quot;:[8,0],&quot;Broncos&quot;:[5,0],&quot;Lions&quot;:[7,1],&quot;Vikings&quot;:[6,1],&quot;Bengals&quot;:[7,2],&quot;Steelers&quot;:[3,1],&quot;Bears&quot;:[5,2],&quot;Bills&quot;:[5,2],&quot;Chiefs&quot;:[5,2],&quot;Seahawks&quot;:[4,2],&quot;Buccaneers&quot;:[2,1],&quot;Patriots&quot;:[2,1],&quot;Jaguars&quot;:[6,4],&quot;Rams&quot;:[3,2],&quot;Packers&quot;:[3,3],&quot;Browns&quot;:[2,2],&quot;Commanders&quot;:[2,2],&quot;Eagles&quot;:[2,2],&quot;Cowboys&quot;:[1,1],&quot;Giants&quot;:[1,1],&quot;Colts&quot;:[3,4],&quot;Ravens&quot;:[3,4],&quot;Panthers&quot;:[2,3],&quot;Raiders&quot;:[2,3],&quot;Texans&quot;:[3,6],&quot;Jets&quot;:[2,4],&quot;Cardinals&quot;:[1,3],&quot;Chargers&quot;:[1,4],&quot;Saints&quot;:[1,4],&quot;Falcons&quot;:[1,5],&quot;Titans&quot;:[0,3],&quot;Dolphins&quot;:[0,2]},&quot;Abby&quot;:{&quot;Vikings&quot;:[7,0],&quot;Broncos&quot;:[6,0],&quot;Lions&quot;:[10,1],&quot;49ers&quot;:[9,1],&quot;Bears&quot;:[6,1],&quot;Packers&quot;:[5,1],&quot;Patriots&quot;:[5,1],&quot;Steelers&quot;:[5,1],&quot;Bills&quot;:[7,2],&quot;Chiefs&quot;:[7,2],&quot;Giants&quot;:[3,1],&quot;Jaguars&quot;:[5,2],&quot;Seahawks&quot;:[5,2],&quot;Bengals&quot;:[7,3],&quot;Panthers&quot;:[4,2],&quot;Rams&quot;:[4,2],&quot;Ravens&quot;:[4,2],&quot;Buccaneers&quot;:[2,1],&quot;Colts&quot;:[2,1],&quot;Browns&quot;:[3,2],&quot;Cowboys&quot;:[3,2],&quot;Jets&quot;:[3,2],&quot;Eagles&quot;:[2,2],&quot;Raiders&quot;:[1,1],&quot;Commanders&quot;:[2,3],&quot;Saints&quot;:[1,2],&quot;Texans&quot;:[3,7],&quot;Chargers&quot;:[0,4],&quot;Cardinals&quot;:[0,2],&quot;Falcons&quot;:[0,1]},&quot;Adam&quot;:{&quot;Lions&quot;:[9,1],&quot;49ers&quot;:[7,1],&quot;Broncos&quot;:[7,1],&quot;Chiefs&quot;:[7,1],&quot;Bengals&quot;:[8,2],&quot;Vikings&quot;:[7,2],&quot;Bills&quot;:[6,2],&quot;Seahawks&quot;:[6,2],&quot;Jets&quot;:[3,1],&quot;Patriots&quot;:[3,1],&quot;Bears&quot;:[5,2],&quot;Steelers&quot;:[5,2],&quot;Panthers&quot;:[4,2],&quot;Rams&quot;:[4,2],&quot;Commanders&quot;:[2,1],&quot;Raiders&quot;:[2,1],&quot;Jaguars&quot;:[7,4],&quot;Buccaneers&quot;:[3,2],&quot;Ravens&quot;:[3,2],&quot;Colts&quot;:[2,2],&quot;Giants&quot;:[2,2],&quot;Packers&quot;:[2,2],&quot;Cowboys&quot;:[2,3],&quot;Eagles&quot;:[2,4],&quot;Browns&quot;:[1,2],&quot;Texans&quot;:[2,5],&quot;Chargers&quot;:[0,3],&quot;Falcons&quot;:[0,3],&quot;Titans&quot;:[0,3],&quot;Saints&quot;:[0,2],&quot;Cardinals&quot;:[0,1]},&quot;Hayden&quot;:{&quot;Lions&quot;:[9,0],&quot;Chiefs&quot;:[7,0],&quot;49ers&quot;:[5,0],&quot;Vikings&quot;:[4,0],&quot;Broncos&quot;:[7,1],&quot;Bears&quot;:[6,1],&quot;Bills&quot;:[7,2],&quot;Bengals&quot;:[9,3],&quot;Giants&quot;:[3,1],&quot;Jaguars&quot;:[4,2],&quot;Packers&quot;:[4,2],&quot;Panthers&quot;:[4,2],&quot;Patriots&quot;:[4,2],&quot;Rams&quot;:[4,2],&quot;Raiders&quot;:[2,1],&quot;Seahawks&quot;:[5,3],&quot;Jets&quot;:[3,2],&quot;Buccaneers&quot;:[4,3],&quot;Ravens&quot;:[4,4],&quot;Cowboys&quot;:[3,3],&quot;Commanders&quot;:[2,2],&quot;Eagles&quot;:[2,2],&quot;Texans&quot;:[2,2],&quot;Steelers&quot;:[1,1],&quot;Colts&quot;:[3,5],&quot;Browns&quot;:[2,4],&quot;Cardinals&quot;:[1,2],&quot;Falcons&quot;:[1,2],&quot;Titans&quot;:[1,2],&quot;Chargers&quot;:[0,3],&quot;Saints&quot;:[0,2],&quot;Dolphins&quot;:[0,1]},&quot;V&quot;:{&quot;Vikings&quot;:[8,0],&quot;Broncos&quot;:[7,0],&quot;Packers&quot;:[5,0],&quot;Patriots&quot;:[3,0],&quot;Saints&quot;:[2,0],&quot;Lions&quot;:[10,1],&quot;49ers&quot;:[8,1],&quot;Giants&quot;:[4,1],&quot;Steelers&quot;:[4,1],&quot;Bears&quot;:[7,2],&quot;Bengals&quot;:[7,2],&quot;Bills&quot;:[7,2],&quot;Jaguars&quot;:[7,2],&quot;Chiefs&quot;:[6,2],&quot;Jets&quot;:[3,1],&quot;Rams&quot;:[3,1],&quot;Seahawks&quot;:[6,3],&quot;Panthers&quot;:[4,2],&quot;Browns&quot;:[3,2],&quot;Ravens&quot;:[3,3],&quot;Buccaneers&quot;:[2,2],&quot;Colts&quot;:[2,2],&quot;Commanders&quot;:[2,2],&quot;Cowboys&quot;:[2,3],&quot;Eagles&quot;:[2,3],&quot;Raiders&quot;:[2,3],&quot;Dolphins&quot;:[1,2],&quot;Texans&quot;:[2,5],&quot;Chargers&quot;:[0,3],&quot;Cardinals&quot;:[0,1],&quot;Falcons&quot;:[0,1]}};
 
-    const SHEET_H2H_DATA = {"Dad": {"Mom": {"w": 4, "l": 7}, "Hunter": {"w": 35, "l": 13}, "Abby": {"w": 9, "l": 10}, "Adam": {"w": 18, "l": 9}, "Hayden": {"w": 29, "l": 22}, "V": {"w": 16, "l": 18}}, "Mom": {"Dad": {"w": 7, "l": 4}, "Hunter": {"w": 37, "l": 12}, "Abby": {"w": 11, "l": 9}, "Adam": {"w": 18, "l": 6}, "Hayden": {"w": 29, "l": 19}, "V": {"w": 18, "l": 17}}, "Hunter": {"Dad": {"w": 13, "l": 35}, "Mom": {"w": 12, "l": 37}, "Abby": {"w": 17, "l": 40}, "Adam": {"w": 17, "l": 30}, "Hayden": {"w": 28, "l": 43}, "V": {"w": 19, "l": 43}}, "Abby": {"Dad": {"w": 10, "l": 9}, "Mom": {"w": 9, "l": 11}, "Hunter": {"w": 40, "l": 17}, "Adam": {"w": 23, "l": 13}, "Hayden": {"w": 30, "l": 22}, "V": {"w": 18, "l": 19}}, "Adam": {"Dad": {"w": 9, "l": 18}, "Mom": {"w": 6, "l": 18}, "Hunter": {"w": 30, "l": 17}, "Abby": {"w": 13, "l": 23}, "Hayden": {"w": 25, "l": 27}, "V": {"w": 18, "l": 29}}, "Hayden": {"Dad": {"w": 22, "l": 29}, "Mom": {"w": 19, "l": 29}, "Hunter": {"w": 43, "l": 28}, "Abby": {"w": 22, "l": 30}, "Adam": {"w": 27, "l": 25}, "V": {"w": 25, "l": 34}}, "V": {"Dad": {"w": 18, "l": 16}, "Mom": {"w": 17, "l": 18}, "Hunter": {"w": 43, "l": 19}, "Abby": {"w": 19, "l": 18}, "Adam": {"w": 29, "l": 18}, "Hayden": {"w": 34, "l": 25}}};
+    const SHEET_H2H_DATA = {&quot;Dad&quot;:{&quot;Mom&quot;:{&quot;w&quot;:4,&quot;l&quot;:7},&quot;Hunter&quot;:{&quot;w&quot;:35,&quot;l&quot;:13},&quot;Abby&quot;:{&quot;w&quot;:9,&quot;l&quot;:10},&quot;Adam&quot;:{&quot;w&quot;:18,&quot;l&quot;:9},&quot;Hayden&quot;:{&quot;w&quot;:29,&quot;l&quot;:22},&quot;V&quot;:{&quot;w&quot;:16,&quot;l&quot;:18}},&quot;Mom&quot;:{&quot;Dad&quot;:{&quot;w&quot;:7,&quot;l&quot;:4},&quot;Hunter&quot;:{&quot;w&quot;:37,&quot;l&quot;:12},&quot;Abby&quot;:{&quot;w&quot;:11,&quot;l&quot;:9},&quot;Adam&quot;:{&quot;w&quot;:18,&quot;l&quot;:6},&quot;Hayden&quot;:{&quot;w&quot;:29,&quot;l&quot;:19},&quot;V&quot;:{&quot;w&quot;:18,&quot;l&quot;:17}},&quot;Hunter&quot;:{&quot;Dad&quot;:{&quot;w&quot;:13,&quot;l&quot;:35},&quot;Mom&quot;:{&quot;w&quot;:12,&quot;l&quot;:37},&quot;Abby&quot;:{&quot;w&quot;:17,&quot;l&quot;:40},&quot;Adam&quot;:{&quot;w&quot;:17,&quot;l&quot;:30},&quot;Hayden&quot;:{&quot;w&quot;:28,&quot;l&quot;:43},&quot;V&quot;:{&quot;w&quot;:19,&quot;l&quot;:43}},&quot;Abby&quot;:{&quot;Dad&quot;:{&quot;w&quot;:10,&quot;l&quot;:9},&quot;Mom&quot;:{&quot;w&quot;:9,&quot;l&quot;:11},&quot;Hunter&quot;:{&quot;w&quot;:40,&quot;l&quot;:17},&quot;Adam&quot;:{&quot;w&quot;:23,&quot;l&quot;:13},&quot;Hayden&quot;:{&quot;w&quot;:30,&quot;l&quot;:22},&quot;V&quot;:{&quot;w&quot;:18,&quot;l&quot;:19}},&quot;Adam&quot;:{&quot;Dad&quot;:{&quot;w&quot;:9,&quot;l&quot;:18},&quot;Mom&quot;:{&quot;w&quot;:6,&quot;l&quot;:18},&quot;Hunter&quot;:{&quot;w&quot;:30,&quot;l&quot;:17},&quot;Abby&quot;:{&quot;w&quot;:13,&quot;l&quot;:23},&quot;Hayden&quot;:{&quot;w&quot;:25,&quot;l&quot;:27},&quot;V&quot;:{&quot;w&quot;:18,&quot;l&quot;:29}},&quot;Hayden&quot;:{&quot;Dad&quot;:{&quot;w&quot;:22,&quot;l&quot;:29},&quot;Mom&quot;:{&quot;w&quot;:19,&quot;l&quot;:29},&quot;Hunter&quot;:{&quot;w&quot;:43,&quot;l&quot;:28},&quot;Abby&quot;:{&quot;w&quot;:22,&quot;l&quot;:30},&quot;Adam&quot;:{&quot;w&quot;:27,&quot;l&quot;:25},&quot;V&quot;:{&quot;w&quot;:25,&quot;l&quot;:34}},&quot;V&quot;:{&quot;Dad&quot;:{&quot;w&quot;:18,&quot;l&quot;:16},&quot;Mom&quot;:{&quot;w&quot;:17,&quot;l&quot;:18},&quot;Hunter&quot;:{&quot;w&quot;:43,&quot;l&quot;:19},&quot;Abby&quot;:{&quot;w&quot;:19,&quot;l&quot;:18},&quot;Adam&quot;:{&quot;w&quot;:29,&quot;l&quot;:18},&quot;Hayden&quot;:{&quot;w&quot;:34,&quot;l&quot;:25}}};
 
-    const SHEET_STREAK_DATA = {"Dad": {"bestRun": 21, "streak": "W3", "bestWeek": "W13 (16)", "adjNote": "W6/W11 ÷2", "bestRunSpan": "W8–W10"}, "Mom": {"bestRun": 13, "streak": "W3", "bestWeek": "W13 (17)", "adjNote": "W6/W11 ÷2", "bestRunSpan": "W8–W9"}, "Hunter": {"bestRun": 6, "streak": "L2", "bestWeek": "W13 (11)", "adjNote": "W6/W11 ÷2", "bestRunSpan": "W4"}, "Abby": {"bestRun": 11, "streak": "W3", "bestWeek": "W13 (16)", "adjNote": "W6/W11 ÷2", "bestRunSpan": "W8–W9"}, "Adam": {"bestRun": 9, "streak": "L1", "bestWeek": "W13 (14)", "adjNote": "W6/W11 ÷2", "bestRunSpan": "W7–W8"}, "Hayden": {"bestRun": 10, "streak": "W2", "bestWeek": "W13 (16)", "adjNote": "W6/W11 ÷2", "bestRunSpan": "W7–W8"}, "V": {"bestRun": 10, "streak": "W3", "bestWeek": "W13 (15)", "adjNote": "W6/W11 ÷2", "bestRunSpan": "W7–W8"}};
+    const SHEET_STREAK_DATA = {&quot;Dad&quot;:{&quot;bestRun&quot;:21,&quot;streak&quot;:&quot;W3&quot;,&quot;bestWeek&quot;:&quot;W13 (16)&quot;,&quot;adjNote&quot;:&quot;W6/W11 ÷2&quot;,&quot;bestRunSpan&quot;:&quot;W8–W10&quot;},&quot;Mom&quot;:{&quot;bestRun&quot;:13,&quot;streak&quot;:&quot;W3&quot;,&quot;bestWeek&quot;:&quot;W13 (17)&quot;,&quot;adjNote&quot;:&quot;W6/W11 ÷2&quot;,&quot;bestRunSpan&quot;:&quot;W8–W9&quot;},&quot;Hunter&quot;:{&quot;bestRun&quot;:6,&quot;streak&quot;:&quot;L2&quot;,&quot;bestWeek&quot;:&quot;W13 (11)&quot;,&quot;adjNote&quot;:&quot;W6/W11 ÷2&quot;,&quot;bestRunSpan&quot;:&quot;W4&quot;},&quot;Abby&quot;:{&quot;bestRun&quot;:11,&quot;streak&quot;:&quot;W3&quot;,&quot;bestWeek&quot;:&quot;W13 (16)&quot;,&quot;adjNote&quot;:&quot;W6/W11 ÷2&quot;,&quot;bestRunSpan&quot;:&quot;W8–W9&quot;},&quot;Adam&quot;:{&quot;bestRun&quot;:9,&quot;streak&quot;:&quot;L1&quot;,&quot;bestWeek&quot;:&quot;W13 (14)&quot;,&quot;adjNote&quot;:&quot;W6/W11 ÷2&quot;,&quot;bestRunSpan&quot;:&quot;W7–W8&quot;},&quot;Hayden&quot;:{&quot;bestRun&quot;:10,&quot;streak&quot;:&quot;W2&quot;,&quot;bestWeek&quot;:&quot;W13 (16)&quot;,&quot;adjNote&quot;:&quot;W6/W11 ÷2&quot;,&quot;bestRunSpan&quot;:&quot;W7–W8&quot;},&quot;V&quot;:{&quot;bestRun&quot;:10,&quot;streak&quot;:&quot;W3&quot;,&quot;bestWeek&quot;:&quot;W13 (15)&quot;,&quot;adjNote&quot;:&quot;W6/W11 ÷2&quot;,&quot;bestRunSpan&quot;:&quot;W7–W8&quot;}};
 
     const PLAYER_BAR_GRADIENTS = {
-      "V": "linear-gradient(90deg, #991b1b 0%, #dc2626 100%)",
-      "Mom": "linear-gradient(90deg, #14532d 0%, #16a34a 100%)",
-      "Abby": "linear-gradient(90deg, #7f1d1d 0%, #b91c1c 100%)",
-      "Dad": "linear-gradient(90deg, #166534 0%, #22c55e 100%)",
-      "Hayden": "linear-gradient(90deg, #881337 0%, #be123c 100%)",
-      "Adam": "linear-gradient(90deg, #065f46 0%, #10b981 100%)",
-      "Hunter": "linear-gradient(90deg, #6e1a21 0%, #991b1b 100%)"
+      &quot;V&quot;: &quot;linear-gradient(90deg, #991b1b 0%, #dc2626 100%)&quot;,
+      &quot;Mom&quot;: &quot;linear-gradient(90deg, #14532d 0%, #16a34a 100%)&quot;,
+      &quot;Abby&quot;: &quot;linear-gradient(90deg, #7f1d1d 0%, #b91c1c 100%)&quot;,
+      &quot;Dad&quot;: &quot;linear-gradient(90deg, #166534 0%, #22c55e 100%)&quot;,
+      &quot;Hayden&quot;: &quot;linear-gradient(90deg, #881337 0%, #be123c 100%)&quot;,
+      &quot;Adam&quot;: &quot;linear-gradient(90deg, #065f46 0%, #10b981 100%)&quot;,
+      &quot;Hunter&quot;: &quot;linear-gradient(90deg, #6e1a21 0%, #991b1b 100%)&quot;
     };
 
-    // Weekly wins for Weeks 1–14
     const WEEKLY_WINS_BY_PLAYER = {
-      "Dad":    [9,  8,  6,  9,  9,  14, 8,  9,  13, 10, 16, 8,  7,  9],
-      "Mom":    [11, 8,  7,  10, 9,  12, 8,  9,  12, 10, 16, 8,  8,  9],
-      "Hunter": [10, 8,  8,  9,  7,  14, 5,  6,  8,  6,  12, 7,  4,  7],
-      "Abby":   [9,  9,  9,  9,  11, 14, 6,  9,  11, 9,  16, 8,  7,  9],
-      "Adam":   [10, 8,  7,  7,  8,  10, 8,  9,  10, 9,  16, 8,  6,  8],
-      "Hayden": [8,  7,  10, 9,  7,  12, 9,  10, 9,  8,  18, 5,  9,  7],
-      "V":      [10, 8,  11, 9,  7,  16, 9,  8,  11, 9,  18, 8,  7,  8]
+      &quot;Dad&quot;:    [9,  8,  6,  9,  9,  14, 8,  9,  13, 10, 16, 8,  7,  9],
+      &quot;Mom&quot;:    [11, 8,  7,  10, 9,  12, 8,  9,  12, 10, 16, 8,  8,  9],
+      &quot;Hunter&quot;: [10, 8,  8,  9,  7,  14, 5,  6,  8,  6,  12, 7,  4,  7],
+      &quot;Abby&quot;:   [9,  9,  9,  9,  11, 14, 6,  9,  11, 9,  16, 8,  7,  9],
+      &quot;Adam&quot;:   [10, 8,  7,  7,  8,  10, 8,  9,  10, 9,  16, 8,  6,  8],
+      &quot;Hayden&quot;: [8,  7,  10, 9,  7,  12, 9,  10, 9,  8,  18, 5,  9,  7],
+      &quot;V&quot;:      [10, 8,  11, 9,  7,  16, 9,  8,  11, 9,  18, 8,  7,  8]
     };
 
     const PRIOR_WINS = {
-      "V":      { w14Wins: 8, wins: 139, prevRank: 1 },
-      "Mom":    { w14Wins: 9, wins: 137, prevRank: 2 },
-      "Abby":   { w14Wins: 9, wins: 136, prevRank: 3 },
-      "Dad":    { w14Wins: 9, wins: 135, prevRank: 4 },
-      "Hayden": { w14Wins: 7, wins: 128, prevRank: 5 },
-      "Adam":   { w14Wins: 8, wins: 124, prevRank: 6 },
-      "Hunter": { w14Wins: 7, wins: 111, prevRank: 7 }
+      &quot;V&quot;:      { w14Wins: 8, wins: 139, prevRank: 1 },
+      &quot;Mom&quot;:    { w14Wins: 9, wins: 137, prevRank: 2 },
+      &quot;Abby&quot;:   { w14Wins: 9, wins: 136, prevRank: 3 },
+      &quot;Dad&quot;:    { w14Wins: 9, wins: 135, prevRank: 4 },
+      &quot;Hayden&quot;: { w14Wins: 7, wins: 128, prevRank: 5 },
+      &quot;Adam&quot;:   { w14Wins: 8, wins: 124, prevRank: 6 },
+      &quot;Hunter&quot;: { w14Wins: 7, wins: 111, prevRank: 7 }
     };
 
-    // Week 15 Matchups & Picks
     const PICKS_DATA = [
-      { away: "Jacksonville Jaguars", home: "Houston Texans", picks: { Dad: "Jaguars", Mom: "Jaguars", Hunter: "Texans", Abby: "Texans", Adam: "Jaguars", Hayden: "Jaguars", V: "Texans" } },
-      { away: "Baltimore Ravens", home: "Pittsburgh Steelers", picks: { Dad: "Steelers", Mom: "Steelers", Hunter: "Steelers", Abby: "Steelers", Adam: "Steelers", Hayden: "Ravens", V: "Steelers" } },
-      { away: "Cleveland Browns", home: "New York Giants", picks: { Dad: "Giants", Mom: "Giants", Hunter: "Giants", Abby: "Giants", Adam: "Giants", Hayden: "Giants", V: "Giants" } },
-      { away: "Indianapolis Colts", home: "Tennessee Titans", picks: { Dad: "Titans", Mom: "Colts", Hunter: "Titans", Abby: "Colts", Adam: "Colts", Hayden: "Titans", V: "Colts" } },
-      { away: "Miami Dolphins", home: "Green Bay Packers", picks: { Dad: "Packers", Mom: "Packers", Hunter: "Dolphins", Abby: "Packers", Adam: "Packers", Hayden: "Packers", V: "Packers" } },
-      { away: "New Orleans Saints", home: "Tampa Bay Buccaneers", picks: { Dad: "Buccaneers", Mom: "Buccaneers", Hunter: "Saints", Abby: "Buccaneers", Adam: "Buccaneers", Hayden: "Buccaneers", V: "Buccaneers" } },
-      { away: "Cincinnati Bengals", home: "Carolina Panthers", picks: { Dad: "Bengals", Mom: "Bengals", Hunter: "Bengals", Abby: "Bengals", Adam: "Bengals", Hayden: "Panthers", V: "Panthers" } },
-      { away: "Atlanta Falcons", home: "Washington Commanders", picks: { Dad: "Commanders", Mom: "Commanders", Hunter: "Falcons", Abby: "Commanders", Adam: "Commanders", Hayden: "Commanders", V: "Commanders" } },
-      { away: "New York Jets", home: "Arizona Cardinals", picks: { Dad: "Jets", Mom: "Jets", Hunter: "Cardinals", Abby: "Jets", Adam: "Jets", Hayden: "Jets", V: "Jets" } },
-      { away: "Dallas Cowboys", home: "Los Angeles Rams", picks: { Dad: "Rams", Mom: "Rams", Hunter: "Rams", Abby: "Rams", Adam: "Rams", Hayden: "Cowboys", V: "Rams" } },
-      { away: "Denver Broncos", home: "Las Vegas Raiders", picks: { Dad: "Broncos", Mom: "Broncos", Hunter: "Raiders", Abby: "Broncos", Adam: "Broncos", Hayden: "Broncos", V: "Broncos" } },
-      { away: "Detroit Lions", home: "Minnesota Vikings", picks: { Dad: "Vikings", Mom: "Vikings", Hunter: "Vikings", Abby: "Vikings", Adam: "Vikings", Hayden: "Lions", V: "Vikings" } }
+      { away: &quot;Jacksonville Jaguars&quot;, home: &quot;Houston Texans&quot;, picks: { Dad: &quot;Jaguars&quot;, Mom: &quot;Jaguars&quot;, Hunter: &quot;Texans&quot;, Abby: &quot;Texans&quot;, Adam: &quot;Jaguars&quot;, Hayden: &quot;Jaguars&quot;, V: &quot;Texans&quot; } },
+      { away: &quot;Baltimore Ravens&quot;, home: &quot;Pittsburgh Steelers&quot;, picks: { Dad: &quot;Steelers&quot;, Mom: &quot;Steelers&quot;, Hunter: &quot;Steelers&quot;, Abby: &quot;Steelers&quot;, Adam: &quot;Steelers&quot;, Hayden: &quot;Ravens&quot;, V: &quot;Steelers&quot; } },
+      { away: &quot;Cleveland Browns&quot;, home: &quot;New York Giants&quot;, picks: { Dad: &quot;Giants&quot;, Mom: &quot;Giants&quot;, Hunter: &quot;Giants&quot;, Abby: &quot;Giants&quot;, Adam: &quot;Giants&quot;, Hayden: &quot;Giants&quot;, V: &quot;Giants&quot; } },
+      { away: &quot;Indianapolis Colts&quot;, home: &quot;Tennessee Titans&quot;, picks: { Dad: &quot;Titans&quot;, Mom: &quot;Colts&quot;, Hunter: &quot;Titans&quot;, Abby: &quot;Colts&quot;, Adam: &quot;Colts&quot;, Hayden: &quot;Titans&quot;, V: &quot;Colts&quot; } },
+      { away: &quot;Miami Dolphins&quot;, home: &quot;Green Bay Packers&quot;, picks: { Dad: &quot;Packers&quot;, Mom: &quot;Packers&quot;, Hunter: &quot;Dolphins&quot;, Abby: &quot;Packers&quot;, Adam: &quot;Packers&quot;, Hayden: &quot;Packers&quot;, V: &quot;Packers&quot; } },
+      { away: &quot;New Orleans Saints&quot;, home: &quot;Tampa Bay Buccaneers&quot;, picks: { Dad: &quot;Buccaneers&quot;, Mom: &quot;Buccaneers&quot;, Hunter: &quot;Saints&quot;, Abby: &quot;Buccaneers&quot;, Adam: &quot;Buccaneers&quot;, Hayden: &quot;Buccaneers&quot;, V: &quot;Buccaneers&quot; } },
+      { away: &quot;Cincinnati Bengals&quot;, home: &quot;Carolina Panthers&quot;, picks: { Dad: &quot;Bengals&quot;, Mom: &quot;Bengals&quot;, Hunter: &quot;Bengals&quot;, Abby: &quot;Bengals&quot;, Adam: &quot;Bengals&quot;, Hayden: &quot;Panthers&quot;, V: &quot;Panthers&quot; } },
+      { away: &quot;Atlanta Falcons&quot;, home: &quot;Washington Commanders&quot;, picks: { Dad: &quot;Commanders&quot;, Mom: &quot;Commanders&quot;, Hunter: &quot;Falcons&quot;, Abby: &quot;Commanders&quot;, Adam: &quot;Commanders&quot;, Hayden: &quot;Commanders&quot;, V: &quot;Commanders&quot; } },
+      { away: &quot;New York Jets&quot;, home: &quot;Arizona Cardinals&quot;, picks: { Dad: &quot;Jets&quot;, Mom: &quot;Jets&quot;, Hunter: &quot;Cardinals&quot;, Abby: &quot;Jets&quot;, Adam: &quot;Jets&quot;, Hayden: &quot;Jets&quot;, V: &quot;Jets&quot; } },
+      { away: &quot;Dallas Cowboys&quot;, home: &quot;Los Angeles Rams&quot;, picks: { Dad: &quot;Rams&quot;, Mom: &quot;Rams&quot;, Hunter: &quot;Rams&quot;, Abby: &quot;Rams&quot;, Adam: &quot;Rams&quot;, Hayden: &quot;Cowboys&quot;, V: &quot;Rams&quot; } },
+      { away: &quot;Denver Broncos&quot;, home: &quot;Las Vegas Raiders&quot;, picks: { Dad: &quot;Broncos&quot;, Mom: &quot;Broncos&quot;, Hunter: &quot;Raiders&quot;, Abby: &quot;Broncos&quot;, Adam: &quot;Broncos&quot;, Hayden: &quot;Broncos&quot;, V: &quot;Broncos&quot; } },
+      { away: &quot;Detroit Lions&quot;, home: &quot;Minnesota Vikings&quot;, picks: { Dad: &quot;Vikings&quot;, Mom: &quot;Vikings&quot;, Hunter: &quot;Vikings&quot;, Abby: &quot;Vikings&quot;, Adam: &quot;Vikings&quot;, Hayden: &quot;Lions&quot;, V: &quot;Vikings&quot; } }
     ];
 
-    const CURRENT_WEEK_IDX = 14; // 0 = W1 .. 14 = W15 Live
-    let leaderboardView = "current";
+    const CURRENT_WEEK_IDX = 14;
+    let leaderboardView = &quot;current&quot;;
     let raceWeekIndex = CURRENT_WEEK_IDX;
     let raceUserPinnedWeek = false;
     let raceTimer = null;
-    let lastSyncedAt = "";
+    let lastSyncedAt = &quot;&quot;;
     let latestPlayerStats = null;
+    let previousRanks = {};
+    let confettiFired = false;
 
     function formatLeaderboardLabel(player) {
       const nick = NICKNAMES[player] || player;
-      return `${nick} <span class="text-[11px] font-semibold text-sub">(${player})</span>`;
+      return `${nick} &lt;span class=&quot;text-[11px] font-semibold text-sub&quot;&gt;(${player})&lt;/span&gt;`;
     }
 
     function setLeaderboardView(view) {
-      leaderboardView = ["trend", "scout"].includes(view) ? view : "current";
-      const currentWrap = document.getElementById("leaderboard-current-wrap");
-      const trendWrap = document.getElementById("leaderboard-trend-wrap");
-      const scoutWrap = document.getElementById("leaderboard-scout-wrap");
-      const currentBtn = document.getElementById("btn-view-current");
-      const trendBtn = document.getElementById("btn-view-trend");
-      const scoutBtn = document.getElementById("btn-view-scout");
-      const title = document.getElementById("leaderboard-title");
-      const subtitle = document.getElementById("leaderboard-subtitle");
+      leaderboardView = [&quot;trend&quot;, &quot;scout&quot;].includes(view) ? view : &quot;current&quot;;
+      const currentWrap = document.getElementById(&quot;leaderboard-current-wrap&quot;);
+      const mobileCards = document.getElementById(&quot;leaderboard-mobile-cards&quot;);
+      const trendWrap = document.getElementById(&quot;leaderboard-trend-wrap&quot;);
+      const scoutWrap = document.getElementById(&quot;leaderboard-scout-wrap&quot;);
+      const currentBtn = document.getElementById(&quot;btn-view-current&quot;);
+      const trendBtn = document.getElementById(&quot;btn-view-trend&quot;);
+      const scoutBtn = document.getElementById(&quot;btn-view-scout&quot;);
+      const title = document.getElementById(&quot;leaderboard-title&quot;);
+      const subtitle = document.getElementById(&quot;leaderboard-subtitle&quot;);
 
-      const activeClasses = "px-3 py-1.5 text-xs font-extrabold rounded-lg transition-all btn-evergreen shadow-sm cursor-pointer";
-      const inactiveClasses = "px-3 py-1.5 text-xs font-extrabold rounded-lg transition-all text-sub hover:text-main cursor-pointer";
+      const activeClasses = &quot;px-3 py-1.5 text-xs font-extrabold rounded-lg transition-all btn-evergreen shadow-sm cursor-pointer&quot;;
+      const inactiveClasses = &quot;px-3 py-1.5 text-xs font-extrabold rounded-lg transition-all text-sub hover:text-main cursor-pointer&quot;;
 
       stopRacePlayback();
-      currentWrap.classList.add("hidden");
-      trendWrap.classList.add("hidden");
-      scoutWrap.classList.add("hidden");
+      currentWrap.classList.add(&quot;hidden&quot;);
+      mobileCards.classList.add(&quot;hidden&quot;);
+      trendWrap.classList.add(&quot;hidden&quot;);
+      scoutWrap.classList.add(&quot;hidden&quot;);
       currentBtn.className = inactiveClasses;
       trendBtn.className = inactiveClasses;
       scoutBtn.className = inactiveClasses;
 
-      if (leaderboardView === "trend") {
-        trendWrap.classList.remove("hidden");
+      if (leaderboardView === &quot;trend&quot;) {
+        trendWrap.classList.remove(&quot;hidden&quot;);
         trendBtn.className = activeClasses;
         if (title) title.innerHTML = `🎁 Live Sleigh Bar Race (W1 → Live W15) 🎄`;
-        if (subtitle) subtitle.innerText = "F1-style interval behind the elf ahead • Scrub W1–W15 or hit Play";
-      } else if (leaderboardView === "scout") {
-        scoutWrap.classList.remove("hidden");
+        if (subtitle) subtitle.innerText = &quot;F1-style interval behind the elf ahead • Scrub W1–W15 or hit Play&quot;;
+      } else if (leaderboardView === &quot;scout&quot;) {
+        scoutWrap.classList.remove(&quot;hidden&quot;);
         scoutBtn.className = activeClasses;
-        if (title) title.innerHTML = `🦌 Holiday Scout Report (Solo Reindeer & Team Badges) 🎁`;
-        if (subtitle) subtitle.innerText = "Contrarian/Sheep Index + Homer & Kryptonite teams from your Google Sheet";
+        if (title) title.innerHTML = `🦌 Holiday Scout Report (Solo Reindeer &amp; Team Badges) 🎁`;
+        if (subtitle) subtitle.innerText = &quot;Contrarian/Sheep Index + Homer &amp; Kryptonite teams from your Google Sheet&quot;;
       } else {
-        currentWrap.classList.remove("hidden");
+        currentWrap.classList.remove(&quot;hidden&quot;);
+        mobileCards.classList.remove(&quot;hidden&quot;);
         currentBtn.className = activeClasses;
         if (title) title.innerHTML = `🎄 Elves Standings (Through Week 14 + Week 15) 🎁`;
-        if (subtitle) subtitle.innerText = "Rank pinned left • Holiday nickname & name • Wk 15 presents, Total & Prior wins";
+        if (subtitle) subtitle.innerText = &quot;Rank pinned left • Holiday nickname &amp; name • Wk 15 presents, Total &amp; Prior wins&quot;;
       }
 
       if (latestPlayerStats) {
@@ -675,100 +799,95 @@
     }
 
     function renderScoutReport() {
-      const contrarianBody = document.getElementById("scout-contrarian-body");
-      const teamsGrid = document.getElementById("scout-teams-grid");
-      const statusEl = document.getElementById("scout-data-status");
+      const contrarianBody = document.getElementById(&quot;scout-contrarian-body&quot;);
+      const teamsGrid = document.getElementById(&quot;scout-teams-grid&quot;);
+      const statusEl = document.getElementById(&quot;scout-data-status&quot;);
       if (!contrarianBody || !teamsGrid) return;
 
       const hasSheet = Boolean(SHEET_SCOUT_DATA);
 
       if (statusEl) {
         statusEl.innerText = hasSheet
-          ? "Loaded historical Google Sheets scout metrics (W1–W15)"
-          : "Awaiting Google Sheet export for historical scout metrics";
+          ? &quot;Loaded historical Google Sheets scout metrics (W1–W15)&quot;
+          : &quot;Awaiting Google Sheet export for historical scout metrics&quot;;
       }
 
-      const sortedPlayers = [...PLAYERS].sort((a, b) => {
-        const sheepA = hasSheet && SHEET_SCOUT_DATA[a]?.sheepPct != null ? SHEET_SCOUT_DATA[a].sheepPct : -1;
-        const sheepB = hasSheet && SHEET_SCOUT_DATA[b]?.sheepPct != null ? SHEET_SCOUT_DATA[b].sheepPct : -1;
+      const sortedPlayers = [...PLAYERS].sort((a, b) =&gt; {
+        const sheepA = hasSheet &amp;&amp; SHEET_SCOUT_DATA[a]?.sheepPct != null ? SHEET_SCOUT_DATA[a].sheepPct : -1;
+        const sheepB = hasSheet &amp;&amp; SHEET_SCOUT_DATA[b]?.sheepPct != null ? SHEET_SCOUT_DATA[b].sheepPct : -1;
         return sheepB - sheepA;
       });
 
-      contrarianBody.innerHTML = sortedPlayers.map(player => {
+      contrarianBody.innerHTML = sortedPlayers.map(player =&gt; {
         const sheet = hasSheet ? SHEET_SCOUT_DATA[player] : null;
-        const soloRecord = sheet?.soloRecord || "—";
-        const seasonSheep = sheet?.sheepPct != null ? `${sheet.sheepPct}%` : "—";
+        const soloRecord = sheet?.soloRecord || &quot;—&quot;;
+        const seasonSheep = sheet?.sheepPct != null ? `${sheet.sheepPct}%` : &quot;—&quot;;
 
         return `
-          <tr class="hover:bg-white/5">
-            <td class="py-1.5 sm:py-2.5 px-2 sm:px-3 font-black text-main truncate" title="${NICKNAMES[player] || player} (${player})">${formatLeaderboardLabel(player)}</td>
-            <td class="py-1.5 sm:py-2.5 px-1.5 sm:px-3 text-center text-amber-300 font-extrabold whitespace-nowrap">${soloRecord}</td>
-            <td class="py-1.5 sm:py-2.5 px-1.5 sm:px-3 text-center text-emerald-300 font-extrabold whitespace-nowrap">${seasonSheep}</td>
-          </tr>
+          &lt;tr class=&quot;hover:bg-white/5&quot;&gt;
+            &lt;td class=&quot;py-1.5 sm:py-2.5 px-2 sm:px-3 font-black text-main truncate&quot; title=&quot;${NICKNAMES[player] || player} (${player})&quot;&gt;${formatLeaderboardLabel(player)}&lt;/td&gt;
+            &lt;td class=&quot;py-1.5 sm:py-2.5 px-1.5 sm:px-3 text-center text-amber-300 font-extrabold whitespace-nowrap&quot;&gt;${soloRecord}&lt;/td&gt;
+            &lt;td class=&quot;py-1.5 sm:py-2.5 px-1.5 sm:px-3 text-center text-emerald-300 font-extrabold whitespace-nowrap&quot;&gt;${seasonSheep}&lt;/td&gt;
+          &lt;/tr&gt;
         `;
-      }).join("");
+      }).join(&quot;&quot;);
 
-      teamsGrid.innerHTML = sortedPlayers.map(player => {
+      teamsGrid.innerHTML = sortedPlayers.map(player =&gt; {
         const sheet = hasSheet ? SHEET_SCOUT_DATA[player] : null;
-        const homerText = sheet?.homer ? `${sheet.homer.team} (${sheet.homer.record}, ${sheet.homer.picks})` : "—";
-        const kryptoniteText = sheet?.kryptonite ? `${sheet.kryptonite.team} (${sheet.kryptonite.record})` : "—";
+        const homerText = sheet?.homer ? `${sheet.homer.team} (${sheet.homer.record}, ${sheet.homer.picks})` : &quot;—&quot;;
+        const kryptoniteText = sheet?.kryptonite ? `${sheet.kryptonite.team} (${sheet.kryptonite.record})` : &quot;—&quot;;
         const isExpanded = expandedTeamPlayers.has(player);
-        const recordsObj = (typeof SHEET_TEAM_RECORDS !== 'undefined' && SHEET_TEAM_RECORDS[player]) ? SHEET_TEAM_RECORDS[player] : {};
+        const recordsObj = (typeof SHEET_TEAM_RECORDS !== 'undefined' &amp;&amp; SHEET_TEAM_RECORDS[player]) ? SHEET_TEAM_RECORDS[player] : {};
         const recordEntries = Object.entries(recordsObj);
 
-        const rowsHTML = recordEntries.map(([team, wl]) => {
+        const rowsHTML = recordEntries.map(([team, wl]) =&gt; {
           const w = wl[0];
           const l = wl[1];
           const tot = w + l;
-          const pct = tot > 0 ? Math.round((w / tot) * 100) : 0;
-          const colorCls = pct >= 70 ? "text-emerald-300" : (pct <= 40 ? "text-red-300" : "text-amber-200");
+          const pct = tot &gt; 0 ? Math.round((w / tot) * 100) : 0;
+          const colorCls = pct &gt;= 70 ? &quot;text-emerald-300&quot; : (pct &lt;= 40 ? &quot;text-red-300&quot; : &quot;text-amber-200&quot;);
           return `
-            <tr class="border-t border-white/10">
-              <td class="py-1 pr-2 font-semibold text-main truncate">${team}</td>
-              <td class="py-1 px-1.5 text-center font-bold ${colorCls} whitespace-nowrap">${w}-${l}</td>
-              <td class="py-1 pl-1.5 text-right text-sub whitespace-nowrap">${pct}%</td>
-            </tr>
+            &lt;tr class=&quot;border-t border-white/10&quot;&gt;
+              &lt;td class=&quot;py-1 pr-2 font-semibold text-main truncate&quot;&gt;${team}&lt;/td&gt;
+              &lt;td class=&quot;py-1 px-1.5 text-center font-bold ${colorCls} whitespace-nowrap&quot;&gt;${w}-${l}&lt;/td&gt;
+              &lt;td class=&quot;py-1 pl-1.5 text-right text-sub whitespace-nowrap&quot;&gt;${pct}%&lt;/td&gt;
+            &lt;/tr&gt;
           `;
-        }).join("");
+        }).join(&quot;&quot;);
 
         return `
-          <div class="bg-[#0b1f15]/90 border border-amber-300/25 rounded-xl p-3 space-y-1.5">
-            <div class="font-black text-xs sm:text-sm text-main">${formatLeaderboardLabel(player)}</div>
-            <div class="text-[11px] sm:text-xs flex items-center justify-between gap-2">
-              <span class="text-emerald-300 font-bold shrink-0">🎄 Homer:</span>
-              <span class="text-main font-semibold text-right truncate">${homerText}</span>
-            </div>
-            <div class="text-[11px] sm:text-xs flex items-center justify-between gap-2">
-              <span class="text-red-300 font-bold shrink-0">🎁 Kryptonite:</span>
-              <span class="text-red-200 font-semibold text-right truncate">${kryptoniteText}</span>
-            </div>
-            <button
-              type="button"
-              onclick="toggleTeamRecords('${player}')"
-              class="w-full mt-1.5 py-1.5 px-2.5 rounded-lg bg-[#14532d]/50 hover:bg-[#14532d]/80 border border-emerald-400/30 text-[11px] font-bold text-emerald-100 flex items-center justify-between transition-colors cursor-pointer"
-            >
-              <span>${isExpanded ? 'Hide' : 'Show'} All NFL Team Records (${recordEntries.length})</span>
-              <i class="fa-solid ${isExpanded ? 'fa-chevron-up' : 'fa-chevron-down'} text-[10px]"></i>
-            </button>
+          &lt;div class=&quot;bg-[#0b1f15]/90 border border-amber-300/25 rounded-xl p-3 space-y-1.5&quot;&gt;
+            &lt;div class=&quot;font-black text-xs sm:text-sm text-main&quot;&gt;${formatLeaderboardLabel(player)}&lt;/div&gt;
+            &lt;div class=&quot;text-[11px] sm:text-xs flex items-center justify-between gap-2&quot;&gt;
+              &lt;span class=&quot;text-emerald-300 font-bold shrink-0&quot;&gt;🎄 Homer:&lt;/span&gt;
+              &lt;span class=&quot;text-main font-semibold text-right truncate&quot;&gt;${homerText}&lt;/span&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;text-[11px] sm:text-xs flex items-center justify-between gap-2&quot;&gt;
+              &lt;span class=&quot;text-red-300 font-bold shrink-0&quot;&gt;🎁 Kryptonite:&lt;/span&gt;
+              &lt;span class=&quot;text-red-200 font-semibold text-right truncate&quot;&gt;${kryptoniteText}&lt;/span&gt;
+            &lt;/div&gt;
+            &lt;button type=&quot;button&quot; onclick=&quot;toggleTeamRecords('${player}')&quot;
+              class=&quot;w-full mt-1.5 py-1.5 px-2.5 rounded-lg bg-[#14532d]/50 hover:bg-[#14532d]/80 border border-emerald-400/30 text-[11px] font-bold text-emerald-100 flex items-center justify-between transition-colors cursor-pointer&quot;&gt;
+              &lt;span&gt;${isExpanded ? 'Hide' : 'Show'} All NFL Team Records (${recordEntries.length})&lt;/span&gt;
+              &lt;i class=&quot;fa-solid ${isExpanded ? 'fa-chevron-up' : 'fa-chevron-down'} text-[10px]&quot;&gt;&lt;/i&gt;
+            &lt;/button&gt;
             ${isExpanded ? `
-              <div class="mt-2 pt-1.5 border-t border-amber-300/20 max-h-60 overflow-y-auto pr-1">
-                <table class="w-full text-[11px] border-collapse">
-                  <thead>
-                    <tr class="text-[10px] uppercase tracking-wider text-sub">
-                      <th class="text-left pb-1">Team</th>
-                      <th class="text-center pb-1">W–L</th>
-                      <th class="text-right pb-1">Win %</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    ${rowsHTML}
-                  </tbody>
-                </table>
-              </div>
+              &lt;div class=&quot;mt-2 pt-1.5 border-t border-amber-300/20 max-h-60 overflow-y-auto pr-1&quot;&gt;
+                &lt;table class=&quot;w-full text-[11px] border-collapse&quot;&gt;
+                  &lt;thead&gt;
+                    &lt;tr class=&quot;text-[10px] uppercase tracking-wider text-sub&quot;&gt;
+                      &lt;th class=&quot;text-left pb-1&quot;&gt;Team&lt;/th&gt;
+                      &lt;th class=&quot;text-center pb-1&quot;&gt;W–L&lt;/th&gt;
+                      &lt;th class=&quot;text-right pb-1&quot;&gt;Win %&lt;/th&gt;
+                    &lt;/tr&gt;
+                  &lt;/thead&gt;
+                  &lt;tbody&gt;${rowsHTML}&lt;/tbody&gt;
+                &lt;/table&gt;
+              &lt;/div&gt;
             ` : ''}
-          </div>
+          &lt;/div&gt;
         `;
-      }).join("");
+      }).join(&quot;&quot;);
     }
 
     function stopRacePlayback() {
@@ -776,15 +895,15 @@
         clearInterval(raceTimer);
         raceTimer = null;
       }
-      const icon = document.getElementById("race-play-icon");
-      const label = document.getElementById("race-play-label");
-      if (icon) icon.className = "fa-solid fa-play";
-      if (label) label.innerText = "Play";
+      const icon = document.getElementById(&quot;race-play-icon&quot;);
+      const label = document.getElementById(&quot;race-play-label&quot;);
+      if (icon) icon.className = &quot;fa-solid fa-play&quot;;
+      if (label) label.innerText = &quot;Play&quot;;
     }
 
     function toggleRacePlayback() {
-      const icon = document.getElementById("race-play-icon");
-      const label = document.getElementById("race-play-label");
+      const icon = document.getElementById(&quot;race-play-icon&quot;);
+      const label = document.getElementById(&quot;race-play-label&quot;);
 
       if (raceTimer) {
         stopRacePlayback();
@@ -792,20 +911,20 @@
       }
 
       raceUserPinnedWeek = true;
-      if (raceWeekIndex >= CURRENT_WEEK_IDX) {
+      if (raceWeekIndex &gt;= CURRENT_WEEK_IDX) {
         raceWeekIndex = 0;
-        const slider = document.getElementById("race-week-slider");
-        if (slider) slider.value = "0";
+        const slider = document.getElementById(&quot;race-week-slider&quot;);
+        if (slider) slider.value = &quot;0&quot;;
       }
       if (latestPlayerStats) renderBarRace(latestPlayerStats);
 
-      if (icon) icon.className = "fa-solid fa-pause";
-      if (label) label.innerText = "Pause";
+      if (icon) icon.className = &quot;fa-solid fa-pause&quot;;
+      if (label) label.innerText = &quot;Pause&quot;;
 
-      raceTimer = setInterval(() => {
-        if (raceWeekIndex < CURRENT_WEEK_IDX) {
+      raceTimer = setInterval(() =&gt; {
+        if (raceWeekIndex &lt; CURRENT_WEEK_IDX) {
           raceWeekIndex += 1;
-          const slider = document.getElementById("race-week-slider");
+          const slider = document.getElementById(&quot;race-week-slider&quot;);
           if (slider) slider.value = String(raceWeekIndex);
           if (latestPlayerStats) renderBarRace(latestPlayerStats);
         } else {
@@ -828,11 +947,11 @@
 
     function buildCumulativeByWeek(playerStats) {
       const totalWeeks = CURRENT_WEEK_IDX + 1;
-      const table = Array.from({ length: totalWeeks }, () => ({}));
-      PLAYERS.forEach(p => {
+      const table = Array.from({ length: totalWeeks }, () =&gt; ({}));
+      PLAYERS.forEach(p =&gt; {
         const w1To14 = WEEKLY_WINS_BY_PLAYER[p] || [];
         let running = 0;
-        for (let w = 0; w < CURRENT_WEEK_IDX; w++) {
+        for (let w = 0; w &lt; CURRENT_WEEK_IDX; w++) {
           running += (w1To14[w] || 0);
           table[w][p] = running;
         }
@@ -843,14 +962,14 @@
     }
 
     function renderBarRace(playerStats) {
-      const list = document.getElementById("race-bars-list");
-      const badge = document.getElementById("race-week-badge");
-      const note = document.getElementById("race-live-note");
+      const list = document.getElementById(&quot;race-bars-list&quot;);
+      const badge = document.getElementById(&quot;race-week-badge&quot;);
+      const note = document.getElementById(&quot;race-live-note&quot;);
       if (!list) return;
 
       if (!raceUserPinnedWeek) {
         raceWeekIndex = CURRENT_WEEK_IDX;
-        const slider = document.getElementById("race-week-slider");
+        const slider = document.getElementById(&quot;race-week-slider&quot;);
         if (slider) slider.value = String(CURRENT_WEEK_IDX);
       }
 
@@ -859,21 +978,21 @@
       const isLiveWeek = (raceWeekIndex === CURRENT_WEEK_IDX);
 
       if (badge) {
-        badge.innerText = isLiveWeek ? "🎁 W15 (LIVE)" : `WK ${raceWeekIndex + 1}`;
+        badge.innerText = isLiveWeek ? &quot;🎁 W15 (LIVE)&quot; : `WK ${raceWeekIndex + 1}`;
       }
       if (note) {
         note.innerText = isLiveWeek
-          ? `Live • ${lastSyncedAt || "just now"}`
+          ? `Live • ${lastSyncedAt || &quot;just now&quot;}`
           : `Through Week ${raceWeekIndex + 1}`;
       }
 
-      const ranked = [...PLAYERS].sort((a, b) => {
+      const ranked = [...PLAYERS].sort((a, b) =&gt; {
         const diff = (activeTotals[b] || 0) - (activeTotals[a] || 0);
         if (diff !== 0) return diff;
         return (PRIOR_WINS[a]?.prevRank || 99) - (PRIOR_WINS[b]?.prevRank || 99);
       });
 
-      const maxWins = Math.max(1, ...PLAYERS.map(p => activeTotals[p] || 0));
+      const maxWins = Math.max(1, ...PLAYERS.map(p =&gt; activeTotals[p] || 0));
       const rowHeight = 46;
       list.style.height = `${ranked.length * rowHeight}px`;
 
@@ -881,15 +1000,15 @@
       const rankByPlayer = {};
       const gapByPlayer = {};
 
-      ranked.forEach((p, idx) => {
+      ranked.forEach((p, idx) =&gt; {
         const currTotal = activeTotals[p] || 0;
-        if (idx > 0 && currTotal < (activeTotals[ranked[idx - 1]] || 0)) {
+        if (idx &gt; 0 &amp;&amp; currTotal &lt; (activeTotals[ranked[idx - 1]] || 0)) {
           rankNum = idx + 1;
         }
         rankByPlayer[p] = rankNum;
 
         if (idx === 0) {
-          gapByPlayer[p] = { text: "HEAD ELF", isLeader: true };
+          gapByPlayer[p] = { text: &quot;HEAD ELF&quot;, isLeader: true };
         } else {
           const aheadTotal = activeTotals[ranked[idx - 1]] || 0;
           const behindAhead = Math.max(0, aheadTotal - currTotal);
@@ -898,56 +1017,56 @@
       });
 
       const existingRows = {};
-      list.querySelectorAll("[data-race-player]").forEach(el => {
-        existingRows[el.getAttribute("data-race-player")] = el;
+      list.querySelectorAll(&quot;[data-race-player]&quot;).forEach(el =&gt; {
+        existingRows[el.getAttribute(&quot;data-race-player&quot;)] = el;
       });
 
-      PLAYERS.forEach(player => {
+      PLAYERS.forEach(player =&gt; {
         const posIndex = ranked.indexOf(player);
         const total = activeTotals[player] || 0;
-        const weekGain = raceWeekIndex < CURRENT_WEEK_IDX
+        const weekGain = raceWeekIndex &lt; CURRENT_WEEK_IDX
           ? (WEEKLY_WINS_BY_PLAYER[player]?.[raceWeekIndex] || 0)
           : (playerStats[player]?.week15Points || 0);
         const widthPct = Math.max(14, Math.round((total / maxWins) * 52));
-        const barBg = PLAYER_BAR_GRADIENTS[player] || "linear-gradient(90deg, #14532d, #991b1b)";
-        const gapInfo = gapByPlayer[player] || { text: "HEAD ELF", isLeader: true };
+        const barBg = PLAYER_BAR_GRADIENTS[player] || &quot;linear-gradient(90deg, #14532d, #991b1b)&quot;;
+        const gapInfo = gapByPlayer[player] || { text: &quot;HEAD ELF&quot;, isLeader: true };
 
         let lane = existingRows[player];
         if (!lane) {
-          lane = document.createElement("div");
-          lane.setAttribute("data-race-player", player);
-          lane.className = "race-lane absolute left-0 right-0 h-10 flex items-center gap-1.5 sm:gap-2";
+          lane = document.createElement(&quot;div&quot;);
+          lane.setAttribute(&quot;data-race-player&quot;, player);
+          lane.className = &quot;race-lane absolute left-0 right-0 h-10 flex items-center gap-1.5 sm:gap-2&quot;;
           lane.innerHTML = `
-            <div class="w-7 text-center font-black text-xs text-emerald-300 shrink-0" data-slot="rank"></div>
-            <div class="w-24 sm:w-44 truncate text-xs sm:text-sm font-black text-main shrink-0" data-slot="name"></div>
-            <div class="flex-1 h-6 rounded-lg bg-[#071910] border border-amber-300/25 overflow-hidden relative flex items-center">
-              <div class="race-bar-fill h-full rounded-lg flex items-center justify-end pr-1.5 shadow-sm" data-slot="bar"></div>
-            </div>
-            <div class="w-12 sm:w-14 text-right shrink-0" data-slot="gap"></div>
-            <div class="w-9 text-right shrink-0 text-xs sm:text-sm font-black text-main" data-slot="total"></div>
+            &lt;div class=&quot;w-7 text-center font-black text-xs text-emerald-300 shrink-0&quot; data-slot=&quot;rank&quot;&gt;&lt;/div&gt;
+            &lt;div class=&quot;w-24 sm:w-44 truncate text-xs sm:text-sm font-black text-main shrink-0&quot; data-slot=&quot;name&quot;&gt;&lt;/div&gt;
+            &lt;div class=&quot;flex-1 h-6 rounded-lg bg-[#071910] border border-amber-300/25 overflow-hidden relative flex items-center&quot;&gt;
+              &lt;div class=&quot;race-bar-fill h-full rounded-lg flex items-center justify-end pr-1.5 shadow-sm&quot; data-slot=&quot;bar&quot;&gt;&lt;/div&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;w-12 sm:w-14 text-right shrink-0&quot; data-slot=&quot;gap&quot;&gt;&lt;/div&gt;
+            &lt;div class=&quot;w-9 text-right shrink-0 text-xs sm:text-sm font-black text-main&quot; data-slot=&quot;total&quot;&gt;&lt;/div&gt;
           `;
           list.appendChild(lane);
         }
 
         lane.style.transform = `translateY(${posIndex * rowHeight}px)`;
-        const rankSlot = lane.querySelector('[data-slot="rank"]');
-        const nameSlot = lane.querySelector('[data-slot="name"]');
-        const barSlot = lane.querySelector('[data-slot="bar"]');
-        const gapSlot = lane.querySelector('[data-slot="gap"]');
-        const totalSlot = lane.querySelector('[data-slot="total"]');
+        const rankSlot = lane.querySelector('[data-slot=&quot;rank&quot;]');
+        const nameSlot = lane.querySelector('[data-slot=&quot;name&quot;]');
+        const barSlot = lane.querySelector('[data-slot=&quot;bar&quot;]');
+        const gapSlot = lane.querySelector('[data-slot=&quot;gap&quot;]');
+        const totalSlot = lane.querySelector('[data-slot=&quot;total&quot;]');
 
         if (rankSlot) rankSlot.innerText = `#${rankByPlayer[player]}`;
         if (nameSlot) nameSlot.innerHTML = formatLeaderboardLabel(player);
         if (barSlot) {
           barSlot.style.width = `${widthPct}%`;
           barSlot.style.background = barBg;
-          barSlot.innerHTML = `<span class="text-[9px] font-black text-[#0a2116] bg-amber-200 px-1 py-0.2 rounded">+${weekGain}</span>`;
+          barSlot.innerHTML = `&lt;span class=&quot;text-[9px] font-black text-[#0a2116] bg-amber-200 px-1 py-0.2 rounded&quot;&gt;+${weekGain}&lt;/span&gt;`;
         }
         if (gapSlot) {
           if (gapInfo.isLeader) {
-            gapSlot.innerHTML = `<span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-[#14532d] text-emerald-100 border border-emerald-400/40 whitespace-nowrap">LEADER</span>`;
+            gapSlot.innerHTML = `&lt;span class=&quot;text-[9px] font-black px-1.5 py-0.5 rounded bg-[#14532d] text-emerald-100 border border-emerald-400/40 whitespace-nowrap&quot;&gt;LEADER&lt;/span&gt;`;
           } else {
-            gapSlot.innerHTML = `<span class="text-[11px] sm:text-xs font-extrabold text-red-300 whitespace-nowrap">${gapInfo.text}</span>`;
+            gapSlot.innerHTML = `&lt;span class=&quot;text-[11px] sm:text-xs font-extrabold text-red-300 whitespace-nowrap&quot;&gt;${gapInfo.text}&lt;/span&gt;`;
           }
         }
         if (totalSlot) {
@@ -957,11 +1076,11 @@
     }
 
     function formatCountdown(msDiff) {
-      if (!Number.isFinite(msDiff) || msDiff <= 0) return "Sleigh launching!";
+      if (!Number.isFinite(msDiff) || msDiff &lt;= 0) return &quot;Sleigh launching!&quot;;
       const totalMins = Math.floor(msDiff / 60000);
       const hrs = Math.floor(totalMins / 60);
       const mins = totalMins % 60;
-      if (hrs > 0) return `in ${hrs}h ${mins}m`;
+      if (hrs &gt; 0) return `in ${hrs}h ${mins}m`;
       return `in ${mins}m`;
     }
 
@@ -969,77 +1088,88 @@
       if (syncedAt) lastSyncedAt = syncedAt;
 
       const orderedSlate = PICKS_DATA
-        .map((item, idx) => {
+        .map((item, idx) =&gt; {
           const game = gameMap[item.home.toLowerCase()] || gameMap[item.away.toLowerCase()] || null;
-          const sortTime = game && Number.isFinite(game.startTime) ? game.startTime : Number.MAX_SAFE_INTEGER;
+          const sortTime = game &amp;&amp; Number.isFinite(game.startTime) ? game.startTime : Number.MAX_SAFE_INTEGER;
           return { item, game, idx, sortTime };
         })
-        .sort((a, b) => (a.sortTime - b.sortTime) || (a.idx - b.idx));
+        .sort((a, b) =&gt; (a.sortTime - b.sortTime) || (a.idx - b.idx));
 
-      const matchedGames = orderedSlate.map(entry => entry.game).filter(Boolean);
-      const liveGames = matchedGames.filter(g => g.statusState === 'in');
-      const finalGames = matchedGames.filter(g => g.statusState === 'post');
-      const upcomingEntries = orderedSlate.filter(entry =>
-        (!entry.game || (entry.game.statusState !== 'in' && entry.game.statusState !== 'post')) &&
-        Number.isFinite(entry.sortTime) &&
-        entry.sortTime < Number.MAX_SAFE_INTEGER
+      const matchedGames = orderedSlate.map(entry =&gt; entry.game).filter(Boolean);
+      const liveGames = matchedGames.filter(g =&gt; g.statusState === 'in');
+      const finalGames = matchedGames.filter(g =&gt; g.statusState === 'post');
+      const upcomingEntries = orderedSlate.filter(entry =&gt;
+        (!entry.game || (entry.game.statusState !== 'in' &amp;&amp; entry.game.statusState !== 'post')) &amp;&amp;
+        Number.isFinite(entry.sortTime) &amp;&amp;
+        entry.sortTime &lt; Number.MAX_SAFE_INTEGER
       );
 
       const startedCount = liveGames.length + finalGames.length;
       let cheer = 0;
-      if (startedCount >= 10) cheer = 5;
-      else if (startedCount >= 8) cheer = 4;
-      else if (startedCount >= 5) cheer = 3;
-      else if (startedCount >= 3) cheer = 2;
-      else if (startedCount >= 1) cheer = 1;
+      if (startedCount &gt;= 10) cheer = 5;
+      else if (startedCount &gt;= 8) cheer = 4;
+      else if (startedCount &gt;= 5) cheer = 3;
+      else if (startedCount &gt;= 3) cheer = 2;
+      else if (startedCount &gt;= 1) cheer = 1;
 
-      const treeString = "🎄".repeat(cheer) + "🎁".repeat(5 - cheer);
-      const headerStars = document.getElementById("wanted-stars");
-      const bannerStars = document.getElementById("banner-stars");
-      const ticker = document.getElementById("hud-ticker");
-      const subticker = document.getElementById("hud-subticker");
-      const modeBadge = document.getElementById("slate-mode-badge");
-      const liveDot = document.getElementById("status-live-dot");
-      const dispatchLabel = document.getElementById("dispatch-live-label");
+      const treeString = &quot;🎄&quot;.repeat(cheer) + &quot;🎁&quot;.repeat(5 - cheer);
+      const headerStars = document.getElementById(&quot;wanted-stars&quot;);
+      const bannerStars = document.getElementById(&quot;banner-stars&quot;);
+      const ticker = document.getElementById(&quot;hud-ticker&quot;);
+      const subticker = document.getElementById(&quot;hud-subticker&quot;);
+      const modeBadge = document.getElementById(&quot;slate-mode-badge&quot;);
+      const liveDot = document.getElementById(&quot;status-live-dot&quot;);
+      const dispatchLabel = document.getElementById(&quot;dispatch-live-label&quot;);
 
       if (headerStars) headerStars.innerText = treeString;
       if (bannerStars) bannerStars.innerText = treeString;
 
-      if (liveGames.length > 0) {
+      // Confetti when everything is final
+      if (finalGames.length === PICKS_DATA.length &amp;&amp; PICKS_DATA.length &gt; 0 &amp;&amp; !confettiFired) {
+        confettiFired = true;
+        confetti({
+          particleCount: 120,
+          spread: 70,
+          origin: { y: 0.6 },
+          colors: ['#166534', '#991b1b', '#fbbf24', '#f8f4ec']
+        });
+      }
+
+      if (liveGames.length &gt; 0) {
         if (modeBadge) {
-          modeBadge.innerText = "🎄 LIVE SLEIGH";
-          modeBadge.className = "text-emerald-300 font-black";
+          modeBadge.innerText = &quot;🎄 LIVE SLEIGH&quot;;
+          modeBadge.className = &quot;text-emerald-300 font-black&quot;;
         }
-        if (liveDot) liveDot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-ping inline-block";
+        if (liveDot) liveDot.className = &quot;w-2 h-2 rounded-full bg-emerald-400 animate-ping inline-block&quot;;
         if (ticker) ticker.innerText = `🎁 LIVE: ${liveGames.length} Unwrapping • ${finalGames.length}/${PICKS_DATA.length} Final`;
         const featured = liveGames[0];
         if (subticker) subticker.innerText = `Live: ${featured.awayTeam} ${featured.awayScore} - ${featured.homeScore} ${featured.homeTeam} (${featured.statusDetail})`;
-        if (dispatchLabel) dispatchLabel.innerText = `Live North Pole feed • Synced ${lastSyncedAt || "just now"}`;
-      } else if (finalGames.length === PICKS_DATA.length && PICKS_DATA.length > 0) {
+        if (dispatchLabel) dispatchLabel.innerText = `Live North Pole feed • Synced ${lastSyncedAt || &quot;just now&quot;}`;
+      } else if (finalGames.length === PICKS_DATA.length &amp;&amp; PICKS_DATA.length &gt; 0) {
         if (modeBadge) {
-          modeBadge.innerText = "🎁 ALL WRAPPED";
-          modeBadge.className = "text-emerald-300 font-black";
+          modeBadge.innerText = &quot;🎁 ALL WRAPPED&quot;;
+          modeBadge.className = &quot;text-emerald-300 font-black&quot;;
         }
-        if (liveDot) liveDot.className = "w-2 h-2 rounded-full bg-emerald-400 inline-block";
+        if (liveDot) liveDot.className = &quot;w-2 h-2 rounded-full bg-emerald-400 inline-block&quot;;
         if (ticker) ticker.innerText = `🎄 SLATE COMPLETE: All ${PICKS_DATA.length} Gifts Opened!`;
-        if (subticker) subticker.innerText = `1X Week 15 points locked • Synced ${lastSyncedAt || "just now"}`;
-        if (dispatchLabel) dispatchLabel.innerText = `All holiday games final • Synced ${lastSyncedAt || "just now"}`;
+        if (subticker) subticker.innerText = `1X Week 15 points locked • Synced ${lastSyncedAt || &quot;just now&quot;}`;
+        if (dispatchLabel) dispatchLabel.innerText = `All holiday games final • Synced ${lastSyncedAt || &quot;just now&quot;}`;
       } else {
         if (modeBadge) {
-          modeBadge.innerText = "PRE-GAME";
-          modeBadge.className = "text-amber-300 font-black";
+          modeBadge.innerText = &quot;PRE-GAME&quot;;
+          modeBadge.className = &quot;text-amber-300 font-black&quot;;
         }
-        if (liveDot) liveDot.className = "w-2 h-2 rounded-full bg-red-400 inline-block";
+        if (liveDot) liveDot.className = &quot;w-2 h-2 rounded-full bg-red-400 inline-block&quot;;
         if (ticker) ticker.innerText = `🎄 SLATE: 0 Live • ${finalGames.length} Final • ${PICKS_DATA.length - finalGames.length} Under the Tree`;
-        if (upcomingEntries.length > 0) {
+        if (upcomingEntries.length &gt; 0) {
           const nextTime = upcomingEntries[0].sortTime;
-          const kickoffLabel = new Date(nextTime).toLocaleTimeString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
+          const kickoffLabel = new Date(nextTime).toLocaleTimeString([], { weekday: &quot;short&quot;, hour: &quot;numeric&quot;, minute: &quot;2-digit&quot; });
           const countdownText = formatCountdown(nextTime - Date.now());
           if (subticker) subticker.innerText = `Next kickoff: ${kickoffLabel} (${countdownText}) • Polls every 30s`;
         } else if (subticker) {
           subticker.innerText = `Waiting for ESPN Week 15 feed • Polls every 30s`;
         }
-        if (dispatchLabel) dispatchLabel.innerText = `Pre-kickoff poll active • Synced ${lastSyncedAt || "just now"}`;
+        if (dispatchLabel) dispatchLabel.innerText = `Pre-kickoff poll active • Synced ${lastSyncedAt || &quot;just now&quot;}`;
       }
     }
 
@@ -1047,13 +1177,13 @@
     let latestGameMap = {};
 
     function initFilterButtons() {
-      const container = document.getElementById("filter-buttons");
-      PLAYERS.forEach(p => {
-        const btn = document.createElement("button");
-        btn.className = "px-2.5 py-1 text-xs font-bold rounded-lg transition-all btn-evergreen shadow-sm cursor-pointer";
+      const container = document.getElementById(&quot;filter-buttons&quot;);
+      PLAYERS.forEach(p =&gt; {
+        const btn = document.createElement(&quot;button&quot;);
+        btn.className = &quot;px-2.5 py-1 text-xs font-bold rounded-lg transition-all btn-evergreen shadow-sm cursor-pointer&quot;;
         btn.innerText = p;
-        btn.setAttribute("data-player", p);
-        btn.onclick = () => handlePlayerClick(p);
+        btn.setAttribute(&quot;data-player&quot;, p);
+        btn.onclick = () =&gt; handlePlayerClick(p);
         container.appendChild(btn);
       });
     }
@@ -1071,7 +1201,6 @@
           selectedPlayers.add(player);
         }
       }
-
       updateFilterButtonStyles();
       if (latestGameMap) renderDashboard(latestGameMap);
     }
@@ -1089,12 +1218,12 @@
     }
 
     function updateFilterButtonStyles() {
-      document.querySelectorAll("#filter-buttons button[data-player]").forEach(btn => {
-        const p = btn.getAttribute("data-player");
+      document.querySelectorAll(&quot;#filter-buttons button[data-player]&quot;).forEach(btn =&gt; {
+        const p = btn.getAttribute(&quot;data-player&quot;);
         if (selectedPlayers.has(p)) {
-          btn.className = "px-2.5 py-1 text-xs font-bold rounded-lg transition-all btn-evergreen shadow-sm cursor-pointer";
+          btn.className = &quot;px-2.5 py-1 text-xs font-bold rounded-lg transition-all btn-evergreen shadow-sm cursor-pointer&quot;;
         } else {
-          btn.className = "px-2.5 py-1 text-xs font-bold rounded-lg transition-all bg-[#071910] text-sub hover:text-main border border-amber-300/20 cursor-pointer";
+          btn.className = &quot;px-2.5 py-1 text-xs font-bold rounded-lg transition-all bg-[#071910] text-sub hover:text-main border border-amber-300/20 cursor-pointer&quot;;
         }
       });
     }
@@ -1106,42 +1235,22 @@
       if (cleanTeam.includes(cleanPick) || cleanPick.includes(cleanTeam)) return true;
 
       const teamAliases = {
-        "bears": ["chicago", "bears"],
-        "vikings": ["minnesota", "vikings"],
-        "eagles": ["philadelphia", "eagles"],
-        "titans": ["tennessee", "titans"],
-        "packers": ["green bay", "packers"],
-        "jets": ["ny jets", "new york jets", "jets"],
-        "panthers": ["carolina", "panthers"],
-        "falcons": ["atlanta", "falcons"],
-        "saints": ["new orleans", "saints"],
-        "ravens": ["baltimore", "ravens"],
-        "bengals": ["cincinnati", "bengals"],
-        "texans": ["houston", "texans"],
-        "browns": ["cleveland", "browns"],
-        "buccaneers": ["tampa bay", "buccaneers", "bucs"],
-        "steelers": ["pittsburgh", "steelers"],
-        "patriots": ["new england", "patriots", "pats"],
-        "raiders": ["las vegas", "raiders"],
-        "chargers": ["la chargers", "los angeles chargers", "chargers"],
-        "jaguars": ["jacksonville", "jaguars", "jags"],
-        "broncos": ["denver", "broncos"],
-        "commanders": ["washington", "commanders"],
-        "cowboys": ["dallas", "cowboys"],
-        "seahawks": ["seattle", "seahawks"],
-        "cardinals": ["arizona", "cardinals"],
-        "49ers": ["san francisco", "49ers", "niners"],
-        "dolphins": ["miami", "dolphins"],
-        "colts": ["indianapolis", "colts"],
-        "chiefs": ["kansas city", "chiefs"],
-        "giants": ["ny giants", "new york giants", "giants"],
-        "lions": ["detroit", "lions"],
-        "bills": ["buffalo", "bills"],
-        "rams": ["la rams", "los angeles rams", "rams"]
+        &quot;bears&quot;: [&quot;chicago&quot;, &quot;bears&quot;], &quot;vikings&quot;: [&quot;minnesota&quot;, &quot;vikings&quot;], &quot;eagles&quot;: [&quot;philadelphia&quot;, &quot;eagles&quot;],
+        &quot;titans&quot;: [&quot;tennessee&quot;, &quot;titans&quot;], &quot;packers&quot;: [&quot;green bay&quot;, &quot;packers&quot;], &quot;jets&quot;: [&quot;ny jets&quot;, &quot;new york jets&quot;, &quot;jets&quot;],
+        &quot;panthers&quot;: [&quot;carolina&quot;, &quot;panthers&quot;], &quot;falcons&quot;: [&quot;atlanta&quot;, &quot;falcons&quot;], &quot;saints&quot;: [&quot;new orleans&quot;, &quot;saints&quot;],
+        &quot;ravens&quot;: [&quot;baltimore&quot;, &quot;ravens&quot;], &quot;bengals&quot;: [&quot;cincinnati&quot;, &quot;bengals&quot;], &quot;texans&quot;: [&quot;houston&quot;, &quot;texans&quot;],
+        &quot;browns&quot;: [&quot;cleveland&quot;, &quot;browns&quot;], &quot;buccaneers&quot;: [&quot;tampa bay&quot;, &quot;buccaneers&quot;, &quot;bucs&quot;], &quot;steelers&quot;: [&quot;pittsburgh&quot;, &quot;steelers&quot;],
+        &quot;patriots&quot;: [&quot;new england&quot;, &quot;patriots&quot;, &quot;pats&quot;], &quot;raiders&quot;: [&quot;las vegas&quot;, &quot;raiders&quot;],
+        &quot;chargers&quot;: [&quot;la chargers&quot;, &quot;los angeles chargers&quot;, &quot;chargers&quot;], &quot;jaguars&quot;: [&quot;jacksonville&quot;, &quot;jaguars&quot;, &quot;jags&quot;],
+        &quot;broncos&quot;: [&quot;denver&quot;, &quot;broncos&quot;], &quot;commanders&quot;: [&quot;washington&quot;, &quot;commanders&quot;], &quot;cowboys&quot;: [&quot;dallas&quot;, &quot;cowboys&quot;],
+        &quot;seahawks&quot;: [&quot;seattle&quot;, &quot;seahawks&quot;], &quot;cardinals&quot;: [&quot;arizona&quot;, &quot;cardinals&quot;], &quot;49ers&quot;: [&quot;san francisco&quot;, &quot;49ers&quot;, &quot;niners&quot;],
+        &quot;dolphins&quot;: [&quot;miami&quot;, &quot;dolphins&quot;], &quot;colts&quot;: [&quot;indianapolis&quot;, &quot;colts&quot;], &quot;chiefs&quot;: [&quot;kansas city&quot;, &quot;chiefs&quot;],
+        &quot;giants&quot;: [&quot;ny giants&quot;, &quot;new york giants&quot;, &quot;giants&quot;], &quot;lions&quot;: [&quot;detroit&quot;, &quot;lions&quot;], &quot;bills&quot;: [&quot;buffalo&quot;, &quot;bills&quot;],
+        &quot;rams&quot;: [&quot;la rams&quot;, &quot;los angeles rams&quot;, &quot;rams&quot;]
       };
 
       const aliases = teamAliases[cleanPick] || [];
-      return aliases.some(alias => cleanTeam.includes(alias));
+      return aliases.some(alias =&gt; cleanTeam.includes(alias));
     }
 
     async function fetchNFLScores() {
@@ -1149,20 +1258,20 @@
       refreshIcon.classList.add('fa-spin');
 
       try {
-        const response = await fetch("https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?seasontype=2&week=15");
+        const response = await fetch(&quot;https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?seasontype=2&amp;week=15&quot;);
         const data = await response.json();
         const liveEvents = data.events || [];
 
         const gameMap = {};
 
-        liveEvents.forEach(event => {
+        liveEvents.forEach(event =&gt; {
           const competition = event.competitions[0];
-          const homeComp = competition.competitors.find(c => c.homeAway === 'home');
-          const awayComp = competition.competitors.find(c => c.homeAway === 'away');
+          const homeComp = competition.competitors.find(c =&gt; c.homeAway === 'home');
+          const awayComp = competition.competitors.find(c =&gt; c.homeAway === 'away');
 
           const statusState = event.status.type.state;
           const statusDetail = event.status.type.shortDetail || event.status.type.detail;
-          const parsedDate = Date.parse(event.date || competition.date || "");
+          const parsedDate = Date.parse(event.date || competition.date || &quot;&quot;);
           const startTime = Number.isFinite(parsedDate) ? parsedDate : Number.MAX_SAFE_INTEGER;
 
           const homeScore = parseInt(homeComp.score || 0, 10);
@@ -1171,15 +1280,15 @@
           let homeWinPct = 50;
           let awayWinPct = 50;
 
-          if (competition.situation && competition.situation.lastPlay && competition.situation.lastPlay.probability) {
+          if (competition.situation &amp;&amp; competition.situation.lastPlay &amp;&amp; competition.situation.lastPlay.probability) {
             homeWinPct = Math.round((competition.situation.lastPlay.probability.homeWinPercentage || 0.5) * 100);
             awayWinPct = 100 - homeWinPct;
-          } else if (homeScore !== awayScore && statusState === 'in') {
+          } else if (homeScore !== awayScore &amp;&amp; statusState === 'in') {
             const diff = homeScore - awayScore;
             homeWinPct = Math.min(99, Math.max(1, Math.round(50 + diff * 3.5)));
             awayWinPct = 100 - homeWinPct;
           } else if (statusState === 'post') {
-            homeWinPct = homeScore > awayScore ? 100 : (homeScore < awayScore ? 0 : 50);
+            homeWinPct = homeScore &gt; awayScore ? 100 : (homeScore &lt; awayScore ? 0 : 50);
             awayWinPct = 100 - homeWinPct;
           }
 
@@ -1187,10 +1296,10 @@
           let losingTeam = null;
           let isTied = false;
 
-          if (homeScore > awayScore) {
+          if (homeScore &gt; awayScore) {
             leadingTeam = homeComp.team.displayName;
             losingTeam = awayComp.team.displayName;
-          } else if (awayScore > homeScore) {
+          } else if (awayScore &gt; homeScore) {
             leadingTeam = awayComp.team.displayName;
             losingTeam = homeComp.team.displayName;
           } else {
@@ -1225,7 +1334,7 @@
         updateSlateStatus(gameMap, syncedAt);
         renderDashboard(gameMap);
       } catch (err) {
-        console.error("Error fetching ESPN live scoreboard:", err);
+        console.error(&quot;Error fetching ESPN live scoreboard:&quot;, err);
         const now = new Date();
         const syncedAt = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
         updateSlateStatus(latestGameMap || {}, syncedAt);
@@ -1235,28 +1344,30 @@
     }
 
     function renderDashboard(gameMap) {
-      const headRow = document.getElementById("table-head-row");
-      const tbody = document.getElementById("matchups-body");
+      const headRow = document.getElementById(&quot;table-head-row&quot;);
+      const tbody = document.getElementById(&quot;matchups-body&quot;);
+      const mobileContainer = document.getElementById(&quot;matchups-mobile-cards&quot;);
 
       let headHTML = `
-        <th class="py-3.5 px-3 w-[190px] sm:w-[240px] sticky-col z-20">Matchup</th>
-        <th class="py-3.5 px-3 w-40 text-center">Score / Status / Win %</th>
-        <th class="py-3.5 px-2 w-28 text-center">Consensus</th>
+        &lt;th class=&quot;py-3.5 px-3 w-[190px] sm:w-[240px] sticky-col z-20&quot;&gt;Matchup&lt;/th&gt;
+        &lt;th class=&quot;py-3.5 px-3 w-40 text-center&quot;&gt;Score / Status / Win %&lt;/th&gt;
+        &lt;th class=&quot;py-3.5 px-2 w-28 text-center&quot;&gt;Consensus&lt;/th&gt;
       `;
 
-      const visiblePlayers = PLAYERS.filter(p => selectedPlayers.has(p));
-      visiblePlayers.forEach(p => {
+      const visiblePlayers = PLAYERS.filter(p =&gt; selectedPlayers.has(p));
+      visiblePlayers.forEach(p =&gt; {
         headHTML += `
-          <th class="py-3.5 px-2 text-center w-28">
-            <div class="font-extrabold text-white normal-case text-xs">${p}</div>
-          </th>
+          &lt;th class=&quot;py-3.5 px-2 text-center w-28&quot;&gt;
+            &lt;div class=&quot;font-extrabold text-white normal-case text-xs&quot;&gt;${p}&lt;/div&gt;
+          &lt;/th&gt;
         `;
       });
       headRow.innerHTML = headHTML;
-      tbody.innerHTML = "";
+      tbody.innerHTML = &quot;&quot;;
+      mobileContainer.innerHTML = &quot;&quot;;
 
       const playerStats = {};
-      PLAYERS.forEach(p => {
+      PLAYERS.forEach(p =&gt; {
         playerStats[p] = {
           w14Wins: PRIOR_WINS[p] ? PRIOR_WINS[p].w14Wins : 0,
           priorWins: PRIOR_WINS[p] ? PRIOR_WINS[p].wins : 0,
@@ -1269,18 +1380,19 @@
       const loneWolfPicks = [];
 
       const sortedPicksData = PICKS_DATA
-        .map((item, idx) => {
+        .map((item, idx) =&gt; {
           const game = gameMap[item.home.toLowerCase()] || gameMap[item.away.toLowerCase()] || null;
-          const sortTime = game && Number.isFinite(game.startTime) ? game.startTime : Number.MAX_SAFE_INTEGER;
+          const sortTime = game &amp;&amp; Number.isFinite(game.startTime) ? game.startTime : Number.MAX_SAFE_INTEGER;
           return { item, game, idx, sortTime };
         })
-        .sort((a, b) => (a.sortTime - b.sortTime) || (a.idx - b.idx));
+        .sort((a, b) =&gt; (a.sortTime - b.sortTime) || (a.idx - b.idx));
 
-      sortedPicksData.forEach(({ item, game }) => {
-        const gameHasStarted = Boolean(game && (game.statusState === 'in' || game.statusState === 'post'));
+      sortedPicksData.forEach(({ item, game }) =&gt; {
+        const gameHasStarted = Boolean(game &amp;&amp; (game.statusState === 'in' || game.statusState === 'post'));
+        const isLive = game &amp;&amp; game.statusState === 'in';
 
         const pickCounts = {};
-        PLAYERS.forEach(p => {
+        PLAYERS.forEach(p =&gt; {
           const pick = item.picks[p];
           pickCounts[pick] = (pickCounts[pick] || 0) + 1;
           if (gameHasStarted) {
@@ -1288,100 +1400,99 @@
           }
         });
 
-        PLAYERS.forEach(p => {
+        PLAYERS.forEach(p =&gt; {
           const pick = item.picks[p];
           if (pickCounts[pick] === 1) {
             loneWolfPicks.push({ player: p, pick: pick, matchup: `${item.away} @ ${item.home}` });
           }
         });
 
-        const sortedPicks = Object.entries(pickCounts).sort((a, b) => b[1] - a[1]);
+        const sortedPicks = Object.entries(pickCounts).sort((a, b) =&gt; b[1] - a[1]);
         const topPick = sortedPicks[0];
         const isUnanimous = topPick[1] === PLAYERS.length;
 
-        const uniquePickedTeams = [...new Set(PLAYERS.map(p => item.picks[p]))];
-        const tiedTeamStyles = ["pick-tied-evergreen", "pick-tied-crimson"];
+        const uniquePickedTeams = [...new Set(PLAYERS.map(p =&gt; item.picks[p]))];
+        const tiedTeamStyles = [&quot;pick-tied-evergreen&quot;, &quot;pick-tied-crimson&quot;];
         const teamSideClass = {};
-        uniquePickedTeams.forEach((teamName, idx) => {
+        uniquePickedTeams.forEach((teamName, idx) =&gt; {
           teamSideClass[teamName] = tiedTeamStyles[idx % tiedTeamStyles.length];
         });
 
-        let consensusHTML = "";
+        let consensusHTML = &quot;&quot;;
         if (isUnanimous) {
-          consensusHTML = `<span class="bg-[#14532d]/80 text-emerald-100 border border-emerald-400/40 text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap">7-0 Nice List</span>`;
+          consensusHTML = `&lt;span class=&quot;bg-[#14532d]/80 text-emerald-100 border border-emerald-400/40 text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap&quot;&gt;7-0 Nice List&lt;/span&gt;`;
         } else {
           const secondPick = sortedPicks[1];
-          consensusHTML = `<span class="bg-[#7f1d1d]/80 text-amber-100 border border-red-400/40 text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap">${topPick[1]} - ${secondPick[1]} Split</span>`;
+          consensusHTML = `&lt;span class=&quot;bg-[#7f1d1d]/80 text-amber-100 border border-red-400/40 text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap&quot;&gt;${topPick[1]} - ${secondPick[1]} Split&lt;/span&gt;`;
         }
 
-        const tr = document.createElement("tr");
-        tr.className = "hover:bg-white/5 transition-colors";
+        // ===== DESKTOP ROW =====
+        const tr = document.createElement(&quot;tr&quot;);
+        tr.className = `hover:bg-white/5 transition-colors ${isLive ? 'live-glow' : ''}`;
 
-        const awayLogoHTML = game && game.awayLogo ? `<img src="${game.awayLogo}" class="w-4 h-4 object-contain inline-block mr-1" alt="">` : '';
-        const homeLogoHTML = game && game.homeLogo ? `<img src="${game.homeLogo}" class="w-4 h-4 object-contain inline-block ml-1" alt="">` : '';
+        const awayLogoHTML = game &amp;&amp; game.awayLogo ? `&lt;img src=&quot;${game.awayLogo}&quot; class=&quot;w-4 h-4 object-contain inline-block mr-1&quot; alt=&quot;&quot;&gt;` : '';
+        const homeLogoHTML = game &amp;&amp; game.homeLogo ? `&lt;img src=&quot;${game.homeLogo}&quot; class=&quot;w-4 h-4 object-contain inline-block ml-1&quot; alt=&quot;&quot;&gt;` : '';
 
         const matchupHTML = `
-          <td class="py-3 px-3 font-medium text-main sticky-col">
-            <div class="text-xs sm:text-sm leading-tight space-y-1">
-              <div class="flex items-center">${awayLogoHTML} <span class="font-semibold truncate">${item.away}</span></div>
-              <div class="text-[10px] text-amber-300/80 font-bold uppercase tracking-wider pl-4">at</div>
-              <div class="flex items-center"><span class="font-semibold truncate">${item.home}</span> ${homeLogoHTML}</div>
-            </div>
-          </td>
+          &lt;td class=&quot;py-3 px-3 font-medium text-main sticky-col&quot;&gt;
+            &lt;div class=&quot;text-xs sm:text-sm leading-tight space-y-1&quot;&gt;
+              &lt;div class=&quot;flex items-center&quot;&gt;${awayLogoHTML} &lt;span class=&quot;font-semibold truncate&quot;&gt;${item.away}&lt;/span&gt;&lt;/div&gt;
+              &lt;div class=&quot;text-[10px] text-amber-300/80 font-bold uppercase tracking-wider pl-4&quot;&gt;at&lt;/div&gt;
+              &lt;div class=&quot;flex items-center&quot;&gt;&lt;span class=&quot;font-semibold truncate&quot;&gt;${item.home}&lt;/span&gt; ${homeLogoHTML}&lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/td&gt;
         `;
 
-        let statusHTML = "";
+        let statusHTML = &quot;&quot;;
         if (game) {
-          let badgeColor = "bg-[#0a2116] text-sub border border-amber-300/25";
-          let liveIndicator = "";
+          let badgeColor = &quot;bg-[#0a2116] text-sub border border-amber-300/25&quot;;
+          let liveIndicator = &quot;&quot;;
 
           if (game.statusState === 'in') {
-            badgeColor = "bg-[#14532d] text-emerald-100 border border-emerald-400/60 font-bold";
-            liveIndicator = `<span class="live-pulse mr-1"></span>`;
+            badgeColor = &quot;bg-[#14532d] text-emerald-100 border border-emerald-400/60 font-bold&quot;;
+            liveIndicator = `&lt;span class=&quot;live-pulse mr-1&quot;&gt;&lt;/span&gt;`;
           } else if (game.statusState === 'post') {
-            badgeColor = "bg-[#14532d]/80 text-amber-200 border border-amber-300/40 font-extrabold";
+            badgeColor = &quot;bg-[#14532d]/80 text-amber-200 border border-amber-300/40 font-extrabold&quot;;
           }
 
           const winProbBar = `
-            <div class="w-full bg-[#071910] h-1.5 rounded-full overflow-hidden flex mt-1.5 border border-amber-300/25">
-              <div class="bg-red-600 h-full transition-all duration-500" style="width: ${game.awayWinPct}%"></div>
-              <div class="bg-emerald-500 h-full transition-all duration-500" style="width: ${game.homeWinPct}%"></div>
-            </div>
-            <div class="flex justify-between text-[9px] text-sub mt-0.5 font-bold">
-              <span>${game.awayWinPct}%</span>
-              <span class="uppercase tracking-widest text-amber-200/80">Win Prob</span>
-              <span>${game.homeWinPct}%</span>
-            </div>
+            &lt;div class=&quot;w-full bg-[#071910] h-1.5 rounded-full overflow-hidden flex mt-1.5 border border-amber-300/25&quot;&gt;
+              &lt;div class=&quot;bg-red-600 h-full transition-all duration-500&quot; style=&quot;width: ${game.awayWinPct}%&quot;&gt;&lt;/div&gt;
+              &lt;div class=&quot;bg-emerald-500 h-full transition-all duration-500&quot; style=&quot;width: ${game.homeWinPct}%&quot;&gt;&lt;/div&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;flex justify-between text-[9px] text-sub mt-0.5 font-bold&quot;&gt;
+              &lt;span&gt;${game.awayWinPct}%&lt;/span&gt;
+              &lt;span class=&quot;uppercase tracking-widest text-amber-200/80&quot;&gt;Win Prob&lt;/span&gt;
+              &lt;span&gt;${game.homeWinPct}%&lt;/span&gt;
+            &lt;/div&gt;
           `;
 
           statusHTML = `
-            <td class="py-3 px-3 text-center">
-              <div class="font-black text-main text-sm sm:text-base tracking-wide">${game.awayScore} - ${game.homeScore}</div>
-              <div class="inline-flex items-center text-[10px] px-2 py-0.5 rounded-full ${badgeColor} mt-0.5 whitespace-nowrap">
+            &lt;td class=&quot;py-3 px-3 text-center&quot;&gt;
+              &lt;div class=&quot;font-black text-main text-sm sm:text-base tracking-wide&quot;&gt;${game.awayScore} - ${game.homeScore}&lt;/div&gt;
+              &lt;div class=&quot;inline-flex items-center text-[10px] px-2 py-0.5 rounded-full ${badgeColor} mt-0.5 whitespace-nowrap&quot;&gt;
                 ${liveIndicator}${game.statusDetail}
-              </div>
+              &lt;/div&gt;
               ${winProbBar}
-            </td>
+            &lt;/td&gt;
           `;
         } else {
           statusHTML = `
-            <td class="py-3 px-3 text-center text-sub">
-              <div class="text-xs font-semibold">🎁 Wrapped</div>
-              <div class="text-[10px] text-emerald-300 font-bold">1X Gift</div>
-            </td>
+            &lt;td class=&quot;py-3 px-3 text-center text-sub&quot;&gt;
+              &lt;div class=&quot;text-xs font-semibold&quot;&gt;🎁 Wrapped&lt;/div&gt;
+              &lt;div class=&quot;text-[10px] text-emerald-300 font-bold&quot;&gt;1X Gift&lt;/div&gt;
+            &lt;/td&gt;
           `;
         }
 
-        let picksHTML = "";
-        visiblePlayers.forEach(player => {
+        let picksHTML = &quot;&quot;;
+        visiblePlayers.forEach(player =&gt; {
           const pick = item.picks[player];
           const isSoloPick = pickCounts[pick] === 1;
-          const soloStarHTML = isSoloPick
-            ? `<span class="solo-star mr-1" title="Solo Reindeer pick">★</span>`
-            : "";
-          const splitColorClass = teamSideClass[pick] || "pick-neutral";
+          const soloStarHTML = isSoloPick ? `&lt;span class=&quot;solo-star mr-1&quot; title=&quot;Solo Reindeer pick&quot;&gt;★&lt;/span&gt;` : &quot;&quot;;
+          const splitColorClass = teamSideClass[pick] || &quot;pick-neutral&quot;;
           let cssClass = splitColorClass;
-          let statusIcon = "";
+          let statusIcon = &quot;&quot;;
 
           if (game) {
             const isPickedTeamHome = checkTeamMatch(game.homeTeam, pick);
@@ -1390,30 +1501,102 @@
             if (isPickedTeamHome || isPickedTeamAway) {
               if (game.isTied) {
                 cssClass = splitColorClass;
-                statusIcon = `<i class="fa-solid fa-equals text-[8px] ml-1 opacity-80"></i>`;
-              } else if (game.leadingTeam && checkTeamMatch(game.leadingTeam, pick)) {
-                cssClass = "pick-leading";
-                statusIcon = game.statusState === 'post' ? `<i class="fa-solid fa-check ml-1 text-[10px]"></i>` : `<i class="fa-solid fa-caret-up ml-1 text-emerald-200"></i>`;
+                statusIcon = `&lt;i class=&quot;fa-solid fa-equals text-[8px] ml-1 opacity-80&quot;&gt;&lt;/i&gt;`;
+              } else if (game.leadingTeam &amp;&amp; checkTeamMatch(game.leadingTeam, pick)) {
+                cssClass = &quot;pick-leading&quot;;
+                statusIcon = game.statusState === 'post' ? `&lt;i class=&quot;fa-solid fa-check ml-1 text-[10px]&quot;&gt;&lt;/i&gt;` : `&lt;i class=&quot;fa-solid fa-caret-up ml-1 text-emerald-200&quot;&gt;&lt;/i&gt;`;
                 playerStats[player].week15Points += WEEK_MULTIPLIER;
-              } else if (game.losingTeam && checkTeamMatch(game.losingTeam, pick)) {
-                cssClass = "pick-losing";
-                statusIcon = game.statusState === 'post' ? `<i class="fa-solid fa-xmark ml-1 text-[10px]"></i>` : `<i class="fa-solid fa-caret-down ml-1 text-red-300"></i>`;
+              } else if (game.losingTeam &amp;&amp; checkTeamMatch(game.losingTeam, pick)) {
+                cssClass = &quot;pick-losing&quot;;
+                statusIcon = game.statusState === 'post' ? `&lt;i class=&quot;fa-solid fa-xmark ml-1 text-[10px]&quot;&gt;&lt;/i&gt;` : `&lt;i class=&quot;fa-solid fa-caret-down ml-1 text-red-300&quot;&gt;&lt;/i&gt;`;
               }
             }
           }
 
-          const soloTitlePrefix = isSoloPick ? "★ SOLO REINDEER PICK • " : "";
+          const soloTitlePrefix = isSoloPick ? &quot;★ SOLO REINDEER PICK • &quot; : &quot;&quot;;
           picksHTML += `
-            <td class="py-3 px-1.5 text-center">
-              <div class="py-1.5 px-1.5 ${cssClass} transition-all duration-300 flex items-center justify-center text-[11px] sm:text-xs whitespace-nowrap" title="${soloTitlePrefix}${player}: ${pick}">
-                ${soloStarHTML}<span>${pick}</span>${statusIcon}
-              </div>
-            </td>
+            &lt;td class=&quot;py-3 px-1.5 text-center&quot;&gt;
+              &lt;div class=&quot;py-1.5 px-1.5 ${cssClass} transition-all duration-300 flex items-center justify-center text-[11px] sm:text-xs whitespace-nowrap&quot; title=&quot;${soloTitlePrefix}${player}: ${pick}&quot;&gt;
+                ${soloStarHTML}&lt;span&gt;${pick}&lt;/span&gt;${statusIcon}
+              &lt;/div&gt;
+            &lt;/td&gt;
           `;
         });
 
-        tr.innerHTML = matchupHTML + statusHTML + `<td class="py-3 px-2 text-center">${consensusHTML}</td>` + picksHTML;
+        tr.innerHTML = matchupHTML + statusHTML + `&lt;td class=&quot;py-3 px-2 text-center&quot;&gt;${consensusHTML}&lt;/td&gt;` + picksHTML;
         tbody.appendChild(tr);
+
+        // ===== MOBILE CARD =====
+        let mobilePicksHTML = &quot;&quot;;
+        visiblePlayers.forEach(player =&gt; {
+          const pick = item.picks[player];
+          const isSoloPick = pickCounts[pick] === 1;
+          const soloStarHTML = isSoloPick ? `&lt;span class=&quot;solo-star mr-0.5&quot;&gt;★&lt;/span&gt;` : &quot;&quot;;
+          let cssClass = teamSideClass[pick] || &quot;pick-neutral&quot;;
+          let statusIcon = &quot;&quot;;
+
+          if (game) {
+            const isPickedTeamHome = checkTeamMatch(game.homeTeam, pick);
+            const isPickedTeamAway = checkTeamMatch(game.awayTeam, pick);
+            if (isPickedTeamHome || isPickedTeamAway) {
+              if (game.isTied) {
+                cssClass = teamSideClass[pick] || &quot;pick-neutral&quot;;
+              } else if (game.leadingTeam &amp;&amp; checkTeamMatch(game.leadingTeam, pick)) {
+                cssClass = &quot;pick-leading&quot;;
+                statusIcon = game.statusState === 'post' ? ` &lt;i class=&quot;fa-solid fa-check text-[10px]&quot;&gt;&lt;/i&gt;` : ` &lt;i class=&quot;fa-solid fa-caret-up text-emerald-200&quot;&gt;&lt;/i&gt;`;
+              } else if (game.losingTeam &amp;&amp; checkTeamMatch(game.losingTeam, pick)) {
+                cssClass = &quot;pick-losing&quot;;
+                statusIcon = game.statusState === 'post' ? ` &lt;i class=&quot;fa-solid fa-xmark text-[10px]&quot;&gt;&lt;/i&gt;` : ` &lt;i class=&quot;fa-solid fa-caret-down text-red-300&quot;&gt;&lt;/i&gt;`;
+              }
+            }
+          }
+
+          mobilePicksHTML += `
+            &lt;div class=&quot;flex items-center justify-between gap-2 py-1.5 border-b border-white/5 last:border-0&quot;&gt;
+              &lt;span class=&quot;text-[11px] font-bold text-sub w-16 shrink-0&quot;&gt;${player}&lt;/span&gt;
+              &lt;div class=&quot;py-1 px-2 ${cssClass} text-[11px] font-semibold flex items-center gap-1&quot;&gt;
+                ${soloStarHTML}${pick}${statusIcon}
+              &lt;/div&gt;
+            &lt;/div&gt;
+          `;
+        });
+
+        let mobileStatus = `&lt;div class=&quot;text-xs text-sub font-semibold&quot;&gt;🎁 Not started&lt;/div&gt;`;
+        if (game) {
+          const liveBadge = isLive ? `&lt;span class=&quot;live-pulse mr-1&quot;&gt;&lt;/span&gt;` : '';
+          mobileStatus = `
+            &lt;div class=&quot;font-black text-main text-lg&quot;&gt;${game.awayScore} - ${game.homeScore}&lt;/div&gt;
+            &lt;div class=&quot;text-[11px] mt-0.5 flex items-center gap-1 ${isLive ? 'text-emerald-300' : 'text-sub'}&quot;&gt;
+              ${liveBadge}${game.statusDetail}
+            &lt;/div&gt;
+          `;
+        }
+
+        const card = document.createElement(&quot;div&quot;);
+        card.className = `mobile-card bg-[#0b1f15]/90 border border-amber-300/25 rounded-xl p-4 ${isLive ? 'live-glow' : ''}`;
+        card.innerHTML = `
+          &lt;div class=&quot;flex items-start justify-between gap-3 mb-3&quot;&gt;
+            &lt;div class=&quot;flex-1 min-w-0&quot;&gt;
+              &lt;div class=&quot;flex items-center gap-1.5 text-sm font-bold text-main&quot;&gt;
+                ${game?.awayLogo ? `&lt;img src=&quot;${game.awayLogo}&quot; class=&quot;w-5 h-5 object-contain&quot;&gt;` : ''}
+                &lt;span class=&quot;truncate&quot;&gt;${item.away}&lt;/span&gt;
+              &lt;/div&gt;
+              &lt;div class=&quot;text-[10px] text-amber-300/80 font-bold uppercase my-0.5 pl-6&quot;&gt;at&lt;/div&gt;
+              &lt;div class=&quot;flex items-center gap-1.5 text-sm font-bold text-main&quot;&gt;
+                ${game?.homeLogo ? `&lt;img src=&quot;${game.homeLogo}&quot; class=&quot;w-5 h-5 object-contain&quot;&gt;` : ''}
+                &lt;span class=&quot;truncate&quot;&gt;${item.home}&lt;/span&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;text-right shrink-0&quot;&gt;
+              ${mobileStatus}
+            &lt;/div&gt;
+          &lt;/div&gt;
+          &lt;div class=&quot;mb-2&quot;&gt;${consensusHTML}&lt;/div&gt;
+          &lt;div class=&quot;space-y-0.5&quot;&gt;
+            ${mobilePicksHTML}
+          &lt;/div&gt;
+        `;
+        mobileContainer.appendChild(card);
       });
 
       latestPlayerStats = playerStats;
@@ -1422,10 +1605,12 @@
     }
 
     function renderLeaderboard(playerStats) {
-      const container = document.getElementById("leaderboard-body");
-      container.innerHTML = "";
+      const container = document.getElementById(&quot;leaderboard-body&quot;);
+      const mobileContainer = document.getElementById(&quot;leaderboard-mobile-cards&quot;);
+      container.innerHTML = &quot;&quot;;
+      mobileContainer.innerHTML = &quot;&quot;;
 
-      const sortedPlayers = [...PLAYERS].sort((a, b) => {
+      const sortedPlayers = [...PLAYERS].sort((a, b) =&gt; {
         const totalA = playerStats[a].priorWins + playerStats[a].week15Points;
         const totalB = playerStats[b].priorWins + playerStats[b].week15Points;
         return totalB - totalA || (playerStats[a].prevRank - playerStats[b].prevRank);
@@ -1435,42 +1620,81 @@
       const lowestScore = playerStats[lastPlayer].priorWins + playerStats[lastPlayer].week15Points;
 
       let currentRank = 1;
-      sortedPlayers.forEach((player, index) => {
+      const newRanks = {};
+
+      sortedPlayers.forEach((player, index) =&gt; {
         const stats = playerStats[player];
         const totalWins = stats.priorWins + stats.week15Points;
 
-        if (index > 0) {
+        if (index &gt; 0) {
           const prevPlayer = sortedPlayers[index - 1];
           const prevTotal = playerStats[prevPlayer].priorWins + playerStats[prevPlayer].week15Points;
-          if (totalWins < prevTotal) {
+          if (totalWins &lt; prevTotal) {
             currentRank = index + 1;
           }
         }
 
-        let rankBadge = `<span class="text-xs font-bold text-sub">#${currentRank}</span>`;
-        if (currentRank === 1) {
-          rankBadge = `<span class="btn-evergreen text-[10px] sm:text-xs font-black px-2 py-0.5 rounded-full shadow-sm inline-flex items-center gap-1 whitespace-nowrap">1ST 🎄</span>`;
-        } else if (currentRank === 2) {
-          rankBadge = `<span class="bg-[#7f1d1d] text-amber-100 border border-amber-300/40 text-[10px] sm:text-xs font-black px-2 py-0.5 rounded-full inline-block whitespace-nowrap">2ND 🎁</span>`;
-        } else if (currentRank === 3) {
-          rankBadge = `<span class="bg-[#14532d] text-emerald-100 border border-emerald-400/40 text-[10px] sm:text-xs font-black px-2 py-0.5 rounded-full inline-block whitespace-nowrap">3RD</span>`;
-        } else if (totalWins === lowestScore) {
-          rankBadge = `<span class="bg-[#7f1d1d]/80 text-red-200 border border-red-400/50 text-[9px] sm:text-[10px] font-black px-1.5 py-0.5 rounded-full inline-block whitespace-nowrap" title="Naughty List">COAL</span>`;
+        newRanks[player] = currentRank;
+
+        // Rank change indicator
+        let rankChangeHTML = &quot;&quot;;
+        if (previousRanks[player]) {
+          const diff = previousRanks[player] - currentRank;
+          if (diff &gt; 0) {
+            rankChangeHTML = `&lt;span class=&quot;rank-up text-[10px] font-bold ml-1&quot;&gt;↑${diff}&lt;/span&gt;`;
+          } else if (diff &lt; 0) {
+            rankChangeHTML = `&lt;span class=&quot;rank-down text-[10px] font-bold ml-1&quot;&gt;↓${Math.abs(diff)}&lt;/span&gt;`;
+          }
         }
 
-        const tr = document.createElement("tr");
-        tr.className = "hover:bg-white/5 transition-colors";
+        let rankBadge = `&lt;span class=&quot;text-xs font-bold text-sub&quot;&gt;#${currentRank}&lt;/span&gt;`;
+        if (currentRank === 1) {
+          rankBadge = `&lt;span class=&quot;btn-evergreen text-[10px] sm:text-xs font-black px-2 py-0.5 rounded-full shadow-sm inline-flex items-center gap-1 whitespace-nowrap&quot;&gt;1ST 🎄&lt;/span&gt;`;
+        } else if (currentRank === 2) {
+          rankBadge = `&lt;span class=&quot;bg-[#7f1d1d] text-amber-100 border border-amber-300/40 text-[10px] sm:text-xs font-black px-2 py-0.5 rounded-full inline-block whitespace-nowrap&quot;&gt;2ND 🎁&lt;/span&gt;`;
+        } else if (currentRank === 3) {
+          rankBadge = `&lt;span class=&quot;bg-[#14532d] text-emerald-100 border border-emerald-400/40 text-[10px] sm:text-xs font-black px-2 py-0.5 rounded-full inline-block whitespace-nowrap&quot;&gt;3RD&lt;/span&gt;`;
+        } else if (totalWins === lowestScore) {
+          rankBadge = `&lt;span class=&quot;bg-[#7f1d1d]/80 text-red-200 border border-red-400/50 text-[9px] sm:text-[10px] font-black px-1.5 py-0.5 rounded-full inline-block whitespace-nowrap&quot; title=&quot;Naughty List&quot;&gt;COAL&lt;/span&gt;`;
+        }
+
+        // Desktop row
+        const tr = document.createElement(&quot;tr&quot;);
+        tr.className = &quot;hover:bg-white/5 transition-colors&quot;;
         tr.innerHTML = `
-          <td class="py-3 px-2.5 sm:px-4 text-center sticky-col">${rankBadge}</td>
-          <td class="py-3 px-2.5 sm:px-5 text-main">
-            <div class="text-xs sm:text-sm font-black text-main leading-tight">${formatLeaderboardLabel(player)}</div>
-          </td>
-          <td class="py-3 px-2 sm:px-4 text-center text-emerald-300 font-extrabold text-sm sm:text-base whitespace-nowrap">+${stats.week15Points}</td>
-          <td class="py-3 px-2 sm:px-4 text-center font-black text-amber-300 text-sm sm:text-lg whitespace-nowrap">${totalWins}</td>
-          <td class="py-3 px-2 sm:px-4 text-center text-sub text-xs sm:text-sm whitespace-nowrap">${stats.priorWins}</td>
+          &lt;td class=&quot;py-3 px-2.5 sm:px-4 text-center sticky-col&quot;&gt;
+            &lt;div class=&quot;flex items-center justify-center gap-1&quot;&gt;${rankBadge}${rankChangeHTML}&lt;/div&gt;
+          &lt;/td&gt;
+          &lt;td class=&quot;py-3 px-2.5 sm:px-5 text-main&quot;&gt;
+            &lt;div class=&quot;text-xs sm:text-sm font-black text-main leading-tight&quot;&gt;${formatLeaderboardLabel(player)}&lt;/div&gt;
+          &lt;/td&gt;
+          &lt;td class=&quot;py-3 px-2 sm:px-4 text-center text-emerald-300 font-extrabold text-sm sm:text-base whitespace-nowrap&quot;&gt;+${stats.week15Points}&lt;/td&gt;
+          &lt;td class=&quot;py-3 px-2 sm:px-4 text-center font-black text-amber-300 text-sm sm:text-lg whitespace-nowrap&quot;&gt;${totalWins}&lt;/td&gt;
+          &lt;td class=&quot;py-3 px-2 sm:px-4 text-center text-sub text-xs sm:text-sm whitespace-nowrap&quot;&gt;${stats.priorWins}&lt;/td&gt;
         `;
         container.appendChild(tr);
+
+        // Mobile card
+        const mobileCard = document.createElement(&quot;div&quot;);
+        mobileCard.className = &quot;mobile-card bg-[#0b1f15]/90 border border-amber-300/25 rounded-xl p-3.5 flex items-center gap-3&quot;;
+        mobileCard.innerHTML = `
+          &lt;div class=&quot;shrink-0 w-14 text-center&quot;&gt;
+            ${rankBadge}
+            ${rankChangeHTML}
+          &lt;/div&gt;
+          &lt;div class=&quot;flex-1 min-w-0&quot;&gt;
+            &lt;div class=&quot;text-sm font-black text-main truncate&quot;&gt;${formatLeaderboardLabel(player)}&lt;/div&gt;
+            &lt;div class=&quot;text-[11px] text-sub mt-0.5&quot;&gt;Prior: ${stats.priorWins}&lt;/div&gt;
+          &lt;/div&gt;
+          &lt;div class=&quot;text-right shrink-0&quot;&gt;
+            &lt;div class=&quot;text-lg font-black text-amber-300&quot;&gt;${totalWins}&lt;/div&gt;
+            &lt;div class=&quot;text-[11px] text-emerald-300 font-bold&quot;&gt;+${stats.week15Points} this week&lt;/div&gt;
+          &lt;/div&gt;
+        `;
+        mobileContainer.appendChild(mobileCard);
       });
+
+      previousRanks = { ...newRanks };
 
       renderBarRace(playerStats);
       renderScoutReport();
@@ -1484,11 +1708,11 @@
       const w15Pts = latestPlayerStats?.[player]?.week15Points ?? 0;
       const allWeeks = [...w1To14, w15Pts];
       let best = { week: 1, norm: -1, raw: 0, isDouble: false };
-      allWeeks.forEach((rawWins, idx) => {
+      allWeeks.forEach((rawWins, idx) =&gt; {
         const wk = idx + 1;
         const isDouble = DOUBLE_WEEKS.has(wk);
         const norm = isDouble ? rawWins / 2 : rawWins;
-        if (norm > best.norm) {
+        if (norm &gt; best.norm) {
           best = { week: wk, norm, raw: rawWins, isDouble };
         }
       });
@@ -1498,136 +1722,101 @@
     }
 
     function renderScoutStreaks() {
-      const grid = document.getElementById("scout-streaks-grid");
+      const grid = document.getElementById(&quot;scout-streaks-grid&quot;);
       if (!grid) return;
-      grid.innerHTML = PLAYERS.map(p => {
+      grid.innerHTML = PLAYERS.map(p =&gt; {
         const s = SHEET_STREAK_DATA?.[p] || {};
-        const isWinStreak = (s.streak || "").startsWith("W");
-        const streakColor = isWinStreak ? "text-emerald-300" : "text-red-300";
+        const isWinStreak = (s.streak || &quot;&quot;).startsWith(&quot;W&quot;);
+        const streakColor = isWinStreak ? &quot;text-emerald-300&quot; : &quot;text-red-300&quot;;
         const adjPeak = getAdjustedPeakWeek(p);
         return `
-          <div class="bg-[#0b1f15]/90 border border-amber-300/20 rounded-xl p-3 space-y-1">
-            <div class="font-black text-xs text-main">${formatLeaderboardLabel(p)}</div>
-            <div class="flex items-center justify-between text-[11px]">
-              <span class="text-sub">Streak</span>
-              <span class="font-black ${streakColor}">${s.streak || "—"}</span>
-            </div>
-            <div class="flex items-center justify-between text-[11px]">
-              <span class="text-sub">Most correct picks in a row</span>
-              <span class="font-bold text-amber-300">${s.bestRun ?? "—"} <span class="text-[10px] text-sub font-semibold">(${s.bestRunSpan || ""})</span></span>
-            </div>
-            <div class="flex items-center justify-between text-[11px]">
-              <span class="text-sub">Most correct picks</span>
-              <span class="font-bold text-main">${adjPeak}</span>
-            </div>
-          </div>
+          &lt;div class=&quot;bg-[#0b1f15]/90 border border-amber-300/20 rounded-xl p-3 space-y-1&quot;&gt;
+            &lt;div class=&quot;font-black text-xs text-main&quot;&gt;${formatLeaderboardLabel(p)}&lt;/div&gt;
+            &lt;div class=&quot;flex items-center justify-between text-[11px]&quot;&gt;
+              &lt;span class=&quot;text-sub&quot;&gt;Streak&lt;/span&gt;
+              &lt;span class=&quot;font-black ${streakColor}&quot;&gt;${s.streak || &quot;—&quot;}&lt;/span&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;flex items-center justify-between text-[11px]&quot;&gt;
+              &lt;span class=&quot;text-sub&quot;&gt;Most correct picks in a row&lt;/span&gt;
+              &lt;span class=&quot;font-bold text-amber-300&quot;&gt;${s.bestRun ?? &quot;—&quot;} &lt;span class=&quot;text-[10px] text-sub font-semibold&quot;&gt;(${s.bestRunSpan || &quot;&quot;})&lt;/span&gt;&lt;/span&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;flex items-center justify-between text-[11px]&quot;&gt;
+              &lt;span class=&quot;text-sub&quot;&gt;Most correct picks&lt;/span&gt;
+              &lt;span class=&quot;font-bold text-main&quot;&gt;${adjPeak}&lt;/span&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
         `;
-      }).join("");
+      }).join(&quot;&quot;);
     }
 
-
     function renderBadges(playerStats, loneWolfPicks) {
-      const container = document.getElementById("badges-container");
-      container.innerHTML = "";
+      const container = document.getElementById(&quot;badges-container&quot;);
+      container.innerHTML = &quot;&quot;;
 
-      const sortedBySeason = [...PLAYERS].sort((a, b) => (playerStats[b].priorWins + playerStats[b].week15Points) - (playerStats[a].priorWins + playerStats[a].week15Points));
+      const sortedBySeason = [...PLAYERS].sort((a, b) =&gt; (playerStats[b].priorWins + playerStats[b].week15Points) - (playerStats[a].priorWins + playerStats[a].week15Points));
       const seasonLeader = sortedBySeason[0];
       const seasonLeaderScore = playerStats[seasonLeader].priorWins + playerStats[seasonLeader].week15Points;
 
-      const sortedByWeek15 = [...PLAYERS].sort((a, b) => playerStats[b].week15Points - playerStats[a].week15Points);
+      const sortedByWeek15 = [...PLAYERS].sort((a, b) =&gt; playerStats[b].week15Points - playerStats[a].week15Points);
       const week15Leader = sortedByWeek15[0];
       const week15LeaderScore = playerStats[week15Leader].week15Points;
 
       container.innerHTML += `
-        <div class="bg-[#0b2317] border border-emerald-500/35 rounded-xl p-3.5 flex items-center space-x-3 shadow-md">
-          <div class="text-2xl sm:text-3xl">🎄</div>
-          <div>
-            <div class="text-xs text-emerald-200 font-semibold">Head Elf (Overall Leader)</div>
-            <div class="text-sm sm:text-base font-extrabold text-main">${seasonLeader} (${seasonLeaderScore} Wins)</div>
-          </div>
-        </div>
+        &lt;div class=&quot;bg-[#0b2317] border border-emerald-500/35 rounded-xl p-3.5 flex items-center space-x-3 shadow-md&quot;&gt;
+          &lt;div class=&quot;text-2xl sm:text-3xl&quot;&gt;🎄&lt;/div&gt;
+          &lt;div&gt;
+            &lt;div class=&quot;text-xs text-emerald-200 font-semibold&quot;&gt;Head Elf (Overall Leader)&lt;/div&gt;
+            &lt;div class=&quot;text-sm sm:text-base font-extrabold text-main&quot;&gt;${seasonLeader} (${seasonLeaderScore} Wins)&lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
       `;
 
       container.innerHTML += `
-        <div class="bg-[#340d12] border border-red-400/35 rounded-xl p-3.5 flex items-center space-x-3 shadow-md">
-          <div class="text-2xl sm:text-3xl">🎁</div>
-          <div>
-            <div class="text-xs text-red-200 font-semibold">Week 15 Top Gift-Getter (1X)</div>
-            <div class="text-sm sm:text-base font-extrabold text-main">${week15Leader} (+${week15LeaderScore} Pts)</div>
-          </div>
-        </div>
+        &lt;div class=&quot;bg-[#340d12] border border-red-400/35 rounded-xl p-3.5 flex items-center space-x-3 shadow-md&quot;&gt;
+          &lt;div class=&quot;text-2xl sm:text-3xl&quot;&gt;🎁&lt;/div&gt;
+          &lt;div&gt;
+            &lt;div class=&quot;text-xs text-red-200 font-semibold&quot;&gt;Week 15 Top Gift-Getter (1X)&lt;/div&gt;
+            &lt;div class=&quot;text-sm sm:text-base font-extrabold text-main&quot;&gt;${week15Leader} (+${week15LeaderScore} Pts)&lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
       `;
 
-      const loneWolfText = loneWolfPicks.length > 0
-        ? loneWolfPicks.map(lw => `<b>${lw.player}</b> (${lw.pick})`).join(", ")
-        : "None this week";
+      const loneWolfText = loneWolfPicks.length &gt; 0
+        ? loneWolfPicks.map(lw =&gt; `&lt;b&gt;${lw.player}&lt;/b&gt; (${lw.pick})`).join(&quot;, &quot;)
+        : &quot;None this week&quot;;
 
       container.innerHTML += `
-        <div class="bg-[#1b1f14] border border-amber-300/35 rounded-xl p-3.5 flex items-center space-x-3 shadow-md">
-          <div class="text-2xl sm:text-3xl">⭐</div>
-          <div>
-            <div class="text-xs text-amber-200 font-semibold">Solo Reindeer Picks</div>
-            <div class="text-xs font-medium text-main mt-0.5">${loneWolfText}</div>
-          </div>
-        </div>
+        &lt;div class=&quot;bg-[#1b1f14] border border-amber-300/35 rounded-xl p-3.5 flex items-center space-x-3 shadow-md&quot;&gt;
+          &lt;div class=&quot;text-2xl sm:text-3xl&quot;&gt;⭐&lt;/div&gt;
+          &lt;div&gt;
+            &lt;div class=&quot;text-xs text-amber-200 font-semibold&quot;&gt;Solo Reindeer Picks&lt;/div&gt;
+            &lt;div class=&quot;text-xs font-medium text-main mt-0.5&quot;&gt;${loneWolfText}&lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
       `;
     }
 
-    initFilterButtons();
-    fetchNFLScores();
-    setInterval(fetchNFLScores, 30000);
-  </script>
-
-  <!-- Floating Family Chat Drawer (Option 3: Drop-in Embed) -->
-  <div id="workshop-chat-widget" class="fixed bottom-4 right-4 z-50 flex flex-col items-end gap-2">
-    <!-- Collapsible Chat Panel -->
-    <div id="chat-drawer" class="hidden w-[calc(100vw-2rem)] sm:w-[340px] h-[440px] max-h-[72vh] rounded-2xl overflow-hidden border border-amber-300/40 bg-[#0b1f15]/95 shadow-2xl flex flex-col backdrop-blur-md">
-      <div class="px-3.5 py-2.5 bg-gradient-to-r from-[#14532d] to-[#7f1d1d] border-b border-amber-300/30 flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <span class="text-base">💬</span>
-          <div>
-            <div class="text-xs font-black text-white uppercase tracking-wider leading-tight">Brockbank Banter</div>
-            <div class="text-[10px] text-amber-200/90 leading-tight">Live Family Chat</div>
-          </div>
-        </div>
-        <button type="button" onclick="toggleChatDrawer()" class="w-7 h-7 rounded-lg bg-black/25 hover:bg-black/45 text-white flex items-center justify-center text-xs cursor-pointer" aria-label="Close chat">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-
-      <!-- Embed Container -->
-      <div id="chat-embed-container" class="flex-1 w-full bg-[#071910] relative overflow-hidden">
-        <iframe src="https://www3.cbox.ws/box/?boxid=3563133&boxtag=IpWkaY" width="100%" height="100%" allowtransparency="yes" allow="autoplay" frameborder="0" marginheight="0" marginwidth="0" scrolling="auto" style="width:100%; height:100%; border:0;"></iframe>
-      </div>
-    </div>
-
-    <!-- Toggle Button -->
-    <button
-      type="button"
-      id="chat-toggle-btn"
-      onclick="toggleChatDrawer()"
-      class="flex items-center gap-2 px-4 py-2.5 rounded-full btn-crimson border border-amber-300/50 shadow-xl font-extrabold text-xs sm:text-sm cursor-pointer active:scale-95 transition-transform"
-    >
-      <span id="chat-toggle-icon">💬</span>
-      <span>Elf Chat</span>
-    </button>
-  </div>
-
-  <script>
     function toggleChatDrawer() {
-      const drawer = document.getElementById("chat-drawer");
-      const icon = document.getElementById("chat-toggle-icon");
+      const drawer = document.getElementById(&quot;chat-drawer&quot;);
+      const icon = document.getElementById(&quot;chat-toggle-icon&quot;);
       if (!drawer) return;
-      const isHidden = drawer.classList.contains("hidden");
+      const isHidden = drawer.classList.contains(&quot;hidden&quot;);
       if (isHidden) {
-        drawer.classList.remove("hidden");
-        if (icon) icon.innerText = "✖️";
+        drawer.classList.remove(&quot;hidden&quot;);
+        if (icon) icon.innerText = &quot;✖️&quot;;
       } else {
-        drawer.classList.add("hidden");
-        if (icon) icon.innerText = "💬";
+        drawer.classList.add(&quot;hidden&quot;);
+        if (icon) icon.innerText = &quot;💬&quot;;
       }
     }
-  </script>
 
+    // Init
+    initFilterButtons();
+    setLeaderboardView('current');
+    fetchNFLScores();
+    setInterval(fetchNFLScores, 30000);
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
 </body>
 </html>
