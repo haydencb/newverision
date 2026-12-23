@@ -2470,7 +2470,7 @@
                 <span>${isFinal ? 'Losers' : 'Trailing'} (${losers.length})</span>
               </div>
               <ul class="flex flex-wrap gap-1.5 list-none p-0 m-0">
-                ${losers.length ? losers.map(({ p, pick }) => `<li><span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded border bg-[#7f1d1d]/60 text-red-200 border-red-400/40 line-through">${p}: ${pick}</span></li>`).join("") : `<li><span class="inline-block text-[10px] text-sub italic">None</span></li>`}
+                ${losers.length ? losers.map(({ p, pick }) => `<li><span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded border bg-[#7f1d1d]/60 text-red-200 border-red-400/40">${p}: ${pick}</span></li>`).join("") : `<li><span class="inline-block text-[10px] text-sub italic">None</span></li>`}
               </ul>
             </div>
           </div>
