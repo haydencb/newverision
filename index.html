@@ -672,7 +672,7 @@
   </div>
 
   <!-- Header -->
-  <header class="bg-header border-b sticky top-0 z-50 shadow-lg transition-colors relative">
+  <header class="bg-header border-b relative z-50 shadow-lg transition-colors">
     <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap justify-between items-center gap-4">
       <div class="flex items-center space-x-3">
         <div class="p-2.5 rounded-xl shadow-md border border-amber-300/40 flex items-center justify-center bg-[#14532d] text-2xl shrink-0">
@@ -880,15 +880,39 @@
       </div>
 
       <!-- Fourth View: Gamecast -->
-      <div id="leaderboard-gamecast-wrap" class="relative z-10 hidden space-y-4">
-        <div class="bg-[#0a2116] border border-amber-300/30 rounded-xl p-3 sm:p-3.5 flex flex-wrap items-center justify-between gap-2">
-          <div class="text-xs text-sub">
-            <span class="font-extrabold text-amber-300">📺 Week 15 Gamecast:</span>
-            Live/final ESPN scores, win probabilities & family pick splits
+      <div id="leaderboard-gamecast-wrap" class="relative z-10 hidden space-y-3.5">
+        <div class="bg-[#0a2116] border border-amber-300/30 rounded-xl p-3 sm:p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs text-sub">
+              <span class="font-extrabold text-amber-300">📺 Week 15 Gamecast:</span>
+              Live/final ESPN scores, win probabilities & family pick splits
+            </div>
+            <span id="gamecast-count-badge" class="xmas-tag text-[10px] font-black uppercase px-2 py-0.5 rounded">12 GAMES</span>
           </div>
-          <span id="gamecast-count-badge" class="xmas-tag text-[10px] font-black uppercase px-2 py-0.5 rounded">12 GAMES</span>
+
+          <!-- Game Filter -->
+          <div class="flex flex-col sm:flex-row gap-2">
+            <label for="gamecast-game-filter" class="sr-only">Filter Gamecast by Matchup</label>
+            <select id="gamecast-game-filter" onchange="handleGamecastGameFilter(this.value)" class="w-full bg-[#071910] text-main text-xs font-bold rounded-xl border border-amber-300/30 px-3 py-2 focus:outline-none focus:border-emerald-400">
+              <option value="ALL">🎄 All Week 15 Matchups</option>
+            </select>
+          </div>
+
+          <!-- Status Filter Right Under Game Filter: All / Live / Decided -->
+          <div class="flex items-center gap-1.5 bg-[#071910] p-1 rounded-xl border border-amber-300/25 w-full sm:w-fit" role="group" aria-label="Gamecast status filter">
+            <button type="button" id="gc-status-all" onclick="setGamecastStatusFilter('all')" class="flex-1 sm:flex-initial px-3 py-1.5 text-xs font-extrabold rounded-lg transition-all btn-evergreen cursor-pointer flex items-center justify-center gap-1.5">All</button>
+            <button type="button" id="gc-status-live" onclick="setGamecastStatusFilter('live')" class="flex-1 sm:flex-initial px-3 py-1.5 text-xs font-extrabold rounded-lg transition-all text-sub hover:text-main cursor-pointer flex items-center justify-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span> Live
+            </button>
+            <button type="button" id="gc-status-decided" onclick="setGamecastStatusFilter('decided')" class="flex-1 sm:flex-initial px-3 py-1.5 text-xs font-extrabold rounded-lg transition-all text-sub hover:text-main cursor-pointer flex items-center justify-center gap-1.5">Decided</button>
+          </div>
         </div>
-        <div id="gamecast-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
+
+        <!-- Mobile Flippable Card Deck (< md) -->
+        <div id="gamecast-mobile-deck" class="md:hidden space-y-3"></div>
+
+        <!-- Desktop Grid (>= md) -->
+        <div id="gamecast-grid" class="hidden md:grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
       </div>
 
       <!-- Third View: Scout Report (#2 Homer/Kryptonite + #3 Solo Reindeer/Sheep Index) -->
@@ -2346,8 +2370,131 @@
 
     renderClutchPerformers({});
     
+    let gamecastStatusFilter = "all"; // "all" | "live" | "decided"
+    let gamecastSelectedGame = "ALL";
+    let gamecastCardIndex = 0;
+    let gamecastTouchStartX = 0;
+    let gamecastTouchStartY = 0;
+
+    function syncGamecastFilterOptions(ordered) {
+      const select = document.getElementById("gamecast-game-filter");
+      if (!select) return;
+      const currentVal = gamecastSelectedGame;
+      const options = [`<option value="ALL">🎄 All Week 15 Matchups (${ordered.length})</option>`];
+      ordered.forEach(({ item, game }, idx) => {
+        const key = `${item.away} @ ${item.home}`;
+        const tag = game?.statusState === "in" ? " [LIVE]" : (game?.statusState === "post" ? " [FINAL]" : "");
+        options.push(`<option value="${encodeURIComponent(key)}">${idx + 1}. ${key}${tag}</option>`);
+      });
+      select.innerHTML = options.join("");
+      const exists = Array.from(select.options).some(o => o.value === currentVal);
+      gamecastSelectedGame = exists ? currentVal : "ALL";
+      select.value = gamecastSelectedGame;
+    }
+
+    function setGamecastStatusFilter(status) {
+      gamecastStatusFilter = ["all", "live", "decided"].includes(status) ? status : "all";
+      gamecastCardIndex = 0;
+      const activeCls = "flex-1 sm:flex-initial px-3 py-1.5 text-xs font-extrabold rounded-lg transition-all btn-evergreen cursor-pointer flex items-center justify-center gap-1.5";
+      const inactiveCls = "flex-1 sm:flex-initial px-3 py-1.5 text-xs font-extrabold rounded-lg transition-all text-sub hover:text-main cursor-pointer flex items-center justify-center gap-1.5";
+      const allBtn = document.getElementById("gc-status-all");
+      const liveBtn = document.getElementById("gc-status-live");
+      const decidedBtn = document.getElementById("gc-status-decided");
+      if (allBtn) allBtn.className = gamecastStatusFilter === "all" ? activeCls : inactiveCls;
+      if (liveBtn) liveBtn.className = gamecastStatusFilter === "live" ? activeCls : inactiveCls;
+      if (decidedBtn) decidedBtn.className = gamecastStatusFilter === "decided" ? activeCls : inactiveCls;
+      renderGamecast(latestGameMap);
+    }
+
+    function handleGamecastGameFilter(val) {
+      gamecastSelectedGame = val || "ALL";
+      gamecastCardIndex = 0;
+      renderGamecast(latestGameMap);
+    }
+
+    function flipGamecastCard(delta, total) {
+      if (!total || total <= 1) return;
+      gamecastCardIndex = (gamecastCardIndex + delta + total) % total;
+      renderGamecast(latestGameMap);
+    }
+
+    function jumpGamecastCard(idx) {
+      gamecastCardIndex = idx;
+      renderGamecast(latestGameMap);
+    }
+
+    function buildGamecastCardHTML(entry, compactMobile = false) {
+      const { item, game } = entry;
+      const awayScore = game ? game.awayScore : 0;
+      const homeScore = game ? game.homeScore : 0;
+      const awayPct = game ? game.awayWinPct : 50;
+      const homePct = game ? game.homeWinPct : 50;
+      const statusText = game ? game.statusDetail : "Wrapped";
+      const isLive = game?.statusState === "in";
+      const isFinal = game?.statusState === "post";
+      const statusCls = isLive
+        ? "bg-[#14532d] text-emerald-200 border-emerald-400/60"
+        : (isFinal ? "bg-[#7f1d1d]/80 text-amber-200 border-amber-300/40" : "bg-[#071910] text-sub border-amber-300/20");
+
+      const pickChips = PLAYERS.map(p => {
+        const pick = item.picks[p];
+        let cls = "bg-[#071910] text-main border-amber-300/20";
+        if (game && !game.isTied && game.leadingTeam) {
+          cls = checkTeamMatch(game.leadingTeam, pick)
+            ? "bg-[#14532d]/80 text-emerald-100 border-emerald-400/50"
+            : "bg-[#7f1d1d]/60 text-red-200 border-red-400/40 line-through";
+        }
+        return `<span class="text-[10px] font-bold px-2 py-0.5 rounded border ${cls}">${p}: ${pick}</span>`;
+      }).join("");
+
+      const awayWon = isFinal && awayScore > homeScore;
+      const homeWon = isFinal && homeScore > awayScore;
+
+      return `
+        <div class="bg-[#0b1f15]/95 border border-amber-300/30 rounded-2xl ${compactMobile ? 'p-4' : 'p-3.5'} space-y-3 shadow-lg">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${statusCls}">
+              ${isLive ? '<span class="live-pulse mr-1"></span>' : ''}${statusText}
+            </span>
+            <span class="text-[10px] text-sub font-bold">1X Gift</span>
+          </div>
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2 text-sm font-black ${awayWon ? 'text-emerald-300' : ''}">
+              <div class="flex items-center gap-2 min-w-0">
+                ${game?.awayLogo ? `<img src="${game.awayLogo}" class="w-6 h-6 object-contain shrink-0" alt="">` : ''}
+                <span class="truncate">${item.away}</span>
+                <span class="text-[10px] text-sub font-semibold">AWAY</span>
+              </div>
+              <span class="text-lg text-amber-300 shrink-0">${awayScore}</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 text-sm font-black ${homeWon ? 'text-emerald-300' : ''}">
+              <div class="flex items-center gap-2 min-w-0">
+                ${game?.homeLogo ? `<img src="${game.homeLogo}" class="w-6 h-6 object-contain shrink-0" alt="">` : ''}
+                <span class="truncate">${item.home}</span>
+                <span class="text-[10px] text-sub font-semibold">HOME</span>
+              </div>
+              <span class="text-lg text-amber-300 shrink-0">${homeScore}</span>
+            </div>
+          </div>
+          <div>
+            <div class="w-full bg-[#071910] h-2 rounded-full overflow-hidden flex border border-amber-300/20">
+              <div class="bg-red-600 h-full" style="width:${awayPct}%"></div>
+              <div class="bg-emerald-500 h-full" style="width:${homePct}%"></div>
+            </div>
+            <div class="flex justify-between text-[10px] text-sub mt-1 font-bold">
+              <span>${awayPct}%</span>
+              <span class="uppercase tracking-wider text-amber-200/80">Win Prob</span>
+              <span>${homePct}%</span>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-1.5 pt-0.5">${pickChips}</div>
+        </div>
+      `;
+    }
+
     function renderGamecast(gameMap = latestGameMap) {
       const grid = document.getElementById("gamecast-grid");
+      const mobileDeck = document.getElementById("gamecast-mobile-deck");
       const badge = document.getElementById("gamecast-count-badge");
       if (!grid) return;
 
@@ -2359,63 +2506,76 @@
         })
         .sort((a, b) => (a.sortTime - b.sortTime) || (a.idx - b.idx));
 
+      syncGamecastFilterOptions(ordered);
+
+      const filtered = ordered.filter(({ item, game }) => {
+        const key = encodeURIComponent(`${item.away} @ ${item.home}`);
+        if (gamecastSelectedGame !== "ALL" && key !== gamecastSelectedGame) return false;
+        if (gamecastStatusFilter === "live") return game?.statusState === "in";
+        if (gamecastStatusFilter === "decided") return game?.statusState === "post";
+        return true;
+      });
+
       const liveCount = ordered.filter(o => o.game?.statusState === "in").length;
       const finalCount = ordered.filter(o => o.game?.statusState === "post").length;
-      if (badge) badge.innerText = `${ordered.length} GAMES • ${liveCount} LIVE • ${finalCount} FINAL`;
+      if (badge) {
+        badge.innerText = `${filtered.length}/${ordered.length} SHOWN • ${liveCount} LIVE • ${finalCount} FINAL`;
+      }
 
-      grid.innerHTML = ordered.map(({ item, game }) => {
-        const awayScore = game ? game.awayScore : 0;
-        const homeScore = game ? game.homeScore : 0;
-        const awayPct = game ? game.awayWinPct : 50;
-        const homePct = game ? game.homeWinPct : 50;
-        const statusText = game ? game.statusDetail : "Wrapped";
-        const isLive = game?.statusState === "in";
-        const isFinal = game?.statusState === "post";
-        const statusCls = isLive
-          ? "bg-[#14532d] text-emerald-200 border-emerald-400/60"
-          : (isFinal ? "bg-[#7f1d1d]/80 text-amber-200 border-amber-300/40" : "bg-[#071910] text-sub border-amber-300/20");
+      if (filtered.length === 0) {
+        const emptyMsg = gamecastStatusFilter === "live"
+          ? "No live games right now — switch to All or Decided."
+          : "No games match the current filter.";
+        const emptyHTML = `<div class="bg-[#0b1f15]/90 border border-amber-300/25 rounded-2xl p-6 text-center text-xs text-sub font-semibold">${emptyMsg}</div>`;
+        grid.innerHTML = emptyHTML;
+        if (mobileDeck) mobileDeck.innerHTML = emptyHTML;
+        return;
+      }
 
-        const pickChips = PLAYERS.map(p => {
-          const pick = item.picks[p];
-          let cls = "bg-[#071910] text-main border-amber-300/20";
-          if (game && !game.isTied && game.leadingTeam) {
-            cls = checkTeamMatch(game.leadingTeam, pick)
-              ? "bg-[#14532d]/80 text-emerald-100 border-emerald-400/50"
-              : "bg-[#7f1d1d]/60 text-red-200 border-red-400/40 line-through";
-          }
-          return `<span class="text-[10px] font-bold px-2 py-0.5 rounded border ${cls}">${p}: ${pick}</span>`;
-        }).join("");
+      grid.innerHTML = filtered.map(entry => buildGamecastCardHTML(entry, false)).join("");
 
-        return `
-          <div class="bg-[#0b1f15]/95 border border-amber-300/25 rounded-2xl p-3.5 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full border ${statusCls}">
-                ${isLive ? '<span class="live-pulse mr-1"></span>' : ''}${statusText}
-              </span>
-              <span class="text-[10px] text-sub font-bold">1X Gift</span>
+      if (mobileDeck) {
+        if (gamecastCardIndex >= filtered.length) gamecastCardIndex = 0;
+        const currentEntry = filtered[gamecastCardIndex];
+        const dotsHTML = filtered.map((_, i) => `
+          <button type="button" onclick="jumpGamecastCard(${i})" aria-label="Go to card ${i + 1}" class="h-2 rounded-full transition-all cursor-pointer ${i === gamecastCardIndex ? 'w-5 bg-amber-300' : 'w-2 bg-emerald-400/35'}"></button>
+        `).join("");
+
+        mobileDeck.innerHTML = `
+          <div id="gc-swipe-area" class="touch-pan-y select-none">
+            ${buildGamecastCardHTML(currentEntry, true)}
+          </div>
+          <div class="flex items-center justify-between gap-2 bg-[#0a2116] border border-amber-300/25 rounded-xl px-3 py-2">
+            <button type="button" onclick="flipGamecastCard(-1, ${filtered.length})" class="px-3 py-1.5 rounded-lg btn-evergreen text-xs font-black cursor-pointer flex items-center gap-1">
+              <i class="fa-solid fa-chevron-left text-[10px]"></i> Prev
+            </button>
+            <div class="flex flex-col items-center gap-1">
+              <span class="text-[11px] font-extrabold text-amber-300">Card ${gamecastCardIndex + 1} of ${filtered.length} • Swipe or Flip</span>
+              <div class="flex items-center gap-1 flex-wrap justify-center max-w-[170px]">${dotsHTML}</div>
             </div>
-            <div class="flex items-center justify-between gap-2 text-sm font-black">
-              <div class="flex items-center gap-1.5 min-w-0">
-                ${game?.awayLogo ? `<img src="${game.awayLogo}" class="w-5 h-5 object-contain shrink-0" alt="">` : ''}
-                <span class="truncate">${item.away}</span>
-              </div>
-              <span class="text-base text-amber-300 shrink-0">${awayScore}</span>
-            </div>
-            <div class="flex items-center justify-between gap-2 text-sm font-black">
-              <div class="flex items-center gap-1.5 min-w-0">
-                ${game?.homeLogo ? `<img src="${game.homeLogo}" class="w-5 h-5 object-contain shrink-0" alt="">` : ''}
-                <span class="truncate">${item.home}</span>
-              </div>
-              <span class="text-base text-amber-300 shrink-0">${homeScore}</span>
-            </div>
-            <div class="w-full bg-[#071910] h-1.5 rounded-full overflow-hidden flex border border-amber-300/20">
-              <div class="bg-red-600 h-full" style="width:${awayPct}%"></div>
-              <div class="bg-emerald-500 h-full" style="width:${homePct}%"></div>
-            </div>
-            <div class="flex flex-wrap gap-1 pt-0.5">${pickChips}</div>
+            <button type="button" onclick="flipGamecastCard(1, ${filtered.length})" class="px-3 py-1.5 rounded-lg btn-evergreen text-xs font-black cursor-pointer flex items-center gap-1">
+              Next <i class="fa-solid fa-chevron-right text-[10px]"></i>
+            </button>
           </div>
         `;
-      }).join("");
+
+        const swipeEl = document.getElementById("gc-swipe-area");
+        if (swipeEl) {
+          swipeEl.addEventListener("touchstart", (e) => {
+            const t = e.touches[0];
+            gamecastTouchStartX = t.clientX;
+            gamecastTouchStartY = t.clientY;
+          }, { passive: true });
+          swipeEl.addEventListener("touchend", (e) => {
+            const t = e.changedTouches[0];
+            const dx = t.clientX - gamecastTouchStartX;
+            const dy = t.clientY - gamecastTouchStartY;
+            if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+              flipGamecastCard(dx < 0 ? 1 : -1, filtered.length);
+            }
+          }, { passive: true });
+        }
+      }
     }
 
     setInterval(fetchNFLScores, 30000);
