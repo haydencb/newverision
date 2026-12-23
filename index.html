@@ -1850,6 +1850,21 @@
             awayWinPct = 100 - homeWinPct;
           }
 
+          const sit = competition.situation || null;
+          const period = event.status?.period || null;
+          const displayClock = event.status?.displayClock || "";
+          const downDistanceText = sit?.downDistanceText || sit?.shortDownDistanceText || "";
+          const possessionText = sit?.possessionText || "";
+          const possessionTeamId = sit?.possession || null;
+          let possessionTeamAbbr = "";
+          if (possessionTeamId) {
+            if (homeComp.id === possessionTeamId || homeComp.team?.id === possessionTeamId) {
+              possessionTeamAbbr = homeComp.team?.abbreviation || "HOME";
+            } else if (awayComp.id === possessionTeamId || awayComp.team?.id === possessionTeamId) {
+              possessionTeamAbbr = awayComp.team?.abbreviation || "AWAY";
+            }
+          }
+
           let leadingTeam = null;
           let losingTeam = null;
           let isTied = false;
@@ -1876,6 +1891,11 @@
             statusState: statusState,
             statusDetail: statusDetail,
             startTime: startTime,
+            period: period,
+            displayClock: displayClock,
+            downDistanceText: downDistanceText,
+            possessionText: possessionText,
+            possessionTeamAbbr: possessionTeamAbbr,
             leadingTeam: leadingTeam,
             losingTeam: losingTeam,
             isTied: isTied
@@ -2436,6 +2456,33 @@
         ? "bg-[#14532d] text-emerald-200 border-emerald-400/60"
         : (isFinal ? "bg-[#7f1d1d]/80 text-amber-200 border-amber-300/40" : "bg-[#071910] text-sub border-amber-300/20");
 
+      const liveSituationHTML = isLive ? (() => {
+        const qtrLabel = game.period ? (game.period > 4 ? `OT${game.period > 5 ? game.period - 4 : ''}` : `Q${game.period}`) : "";
+        const clockLabel = game.displayClock || "";
+        const downDist = game.downDistanceText || "";
+        const fieldPos = game.possessionText || "";
+        const possTeam = game.possessionTeamAbbr || "";
+        const hasDetails = Boolean(qtrLabel || clockLabel || downDist || fieldPos);
+        if (!hasDetails) return "";
+        return `
+          <div class="bg-[#071910]/90 border border-emerald-400/35 rounded-xl px-2.5 py-2 space-y-1">
+            <div class="flex items-center justify-between gap-2 text-[10px] font-black uppercase tracking-wider">
+              <span class="text-emerald-300 flex items-center gap-1">
+                <i class="fa-regular fa-clock text-[9px]"></i>
+                ${[qtrLabel, clockLabel].filter(Boolean).join(" • ") || statusText}
+              </span>
+              ${possTeam ? `<span class="text-amber-300">🏈 ${possTeam} Ball</span>` : ""}
+            </div>
+            ${(downDist || fieldPos) ? `
+              <div class="flex items-center justify-between gap-2 text-[11px] font-bold text-main">
+                <span class="text-amber-100 truncate">${downDist || "—"}</span>
+                ${fieldPos ? `<span class="text-emerald-200 shrink-0 text-[10px] bg-[#14532d]/70 border border-emerald-400/30 px-1.5 py-0.5 rounded">${fieldPos}</span>` : ""}
+              </div>
+            ` : ""}
+          </div>
+        `;
+      })() : "";
+
       const hasDecidedSide = Boolean(game && !game.isTied && game.leadingTeam);
       const winners = [];
       const losers = [];
@@ -2510,6 +2557,7 @@
               <span class="text-lg text-amber-300 shrink-0">${homeScore}</span>
             </div>
           </div>
+          ${liveSituationHTML}
           <div>
             <div class="w-full bg-[#071910] h-2 rounded-full overflow-hidden flex border border-amber-300/20">
               <div class="bg-red-600 h-full" style="width:${awayPct}%"></div>
